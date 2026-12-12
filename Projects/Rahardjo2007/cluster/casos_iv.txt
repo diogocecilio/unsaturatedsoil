@@ -1,0 +1,35 @@
+# casos_iv.txt: as 21 rodadas da Serie B (Fig. 5: 3 solos x 7 intensidades, chuva de 24 h) no modelo (iv): o (i)
+# (acoplado, ar ativo) com o esqueleto elastoplastico no transiente (o Mohr-Coulomb do solo, c' = 10 kPa, phi' = psi =
+# 26 graus, o mesmo do fator). FS de hora em hora de 0 a 48 h, e o maximo de dados para pos-processar, de hora em hora:
+#   _linhas.csv   p_w e p_a nos nos de LC1 (x = 20 m) e LC2 (x = 35 m);
+#   _tensoes.csv  a tensao efetiva do transiente em LC1 e LC2, com a deformacao plastica desde o estado inicial (dep) e
+#                 se o ponto plastifica agora (plast);
+#   _estado_<t>h.csv  o estado do transiente em cada triangulo: p_w, p_a e u nos vertices, a tensao efetiva media, dep,
+#                 plast e S_w;
+#   _campo_<t>h.csv e _fator_<t>h.csv  o campo de p_w e p_a e a malha final do fator com o indicador plastico (o
+#                 mecanismo de ruptura do SRM).
+# Onde o talude rompe (FS < 1), o transiente elastoplastico para de convergir: a rodada termina ali com erro, e os
+# arquivos ficam com as horas ate a ruptura.
+# Uso (no fermi): SAIDA=/mnt/data/diogo/rahardjo2007_iv CASOS_ARQ=$PWD/casos_iv.txt ./submeter.sh 4
+# Download: cluster/baixar.sh iv (para ~/projects/runs/rahardjo2007/fermi_iv; uns 2,3 GB no fermi)
+iv_f10_I9        solo=f10 I=9 tempos=1h modelo=iv linhas=20,35 tensoes=1 estado=1 campos=todos
+iv_f10_I18       solo=f10 I=18 tempos=1h modelo=iv linhas=20,35 tensoes=1 estado=1 campos=todos
+iv_f10_I36       solo=f10 I=36 tempos=1h modelo=iv linhas=20,35 tensoes=1 estado=1 campos=todos
+iv_f10_I90       solo=f10 I=90 tempos=1h modelo=iv linhas=20,35 tensoes=1 estado=1 campos=todos
+iv_f10_I180      solo=f10 I=180 tempos=1h modelo=iv linhas=20,35 tensoes=1 estado=1 campos=todos
+iv_f10_I360      solo=f10 I=360 tempos=1h modelo=iv linhas=20,35 tensoes=1 estado=1 campos=todos
+iv_f10_I900      solo=f10 I=900 tempos=1h modelo=iv linhas=20,35 tensoes=1 estado=1 campos=todos
+iv_f50_I3.6      solo=f50 I=3.6 tempos=1h modelo=iv linhas=20,35 tensoes=1 estado=1 campos=todos
+iv_f50_I9        solo=f50 I=9 tempos=1h modelo=iv linhas=20,35 tensoes=1 estado=1 campos=todos
+iv_f50_I18       solo=f50 I=18 tempos=1h modelo=iv linhas=20,35 tensoes=1 estado=1 campos=todos
+iv_f50_I36       solo=f50 I=36 tempos=1h modelo=iv linhas=20,35 tensoes=1 estado=1 campos=todos
+iv_f50_I54       solo=f50 I=54 tempos=1h modelo=iv linhas=20,35 tensoes=1 estado=1 campos=todos
+iv_f50_I90       solo=f50 I=90 tempos=1h modelo=iv linhas=20,35 tensoes=1 estado=1 campos=todos
+iv_f50_I180      solo=f50 I=180 tempos=1h modelo=iv linhas=20,35 tensoes=1 estado=1 campos=todos
+iv_f100_I0.9     solo=f100 I=0.9 tempos=1h modelo=iv linhas=20,35 tensoes=1 estado=1 campos=todos
+iv_f100_I1.8     solo=f100 I=1.8 tempos=1h modelo=iv linhas=20,35 tensoes=1 estado=1 campos=todos
+iv_f100_I3.6     solo=f100 I=3.6 tempos=1h modelo=iv linhas=20,35 tensoes=1 estado=1 campos=todos
+iv_f100_I5.4     solo=f100 I=5.4 tempos=1h modelo=iv linhas=20,35 tensoes=1 estado=1 campos=todos
+iv_f100_I9       solo=f100 I=9 tempos=1h modelo=iv linhas=20,35 tensoes=1 estado=1 campos=todos
+iv_f100_I18      solo=f100 I=18 tempos=1h modelo=iv linhas=20,35 tensoes=1 estado=1 campos=todos
+iv_f100_I36      solo=f100 I=36 tempos=1h modelo=iv linhas=20,35 tensoes=1 estado=1 campos=todos

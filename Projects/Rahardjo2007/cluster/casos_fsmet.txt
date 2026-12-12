@@ -1,0 +1,111 @@
+# Campanha A (runs/rahardjo2007/pc_fsmet): o calculo do FS com as pressoes gravadas (externo=), sem o transiente.
+# Os campos: pc_campos (iii), fermi_ii e fermi_i, passados para nos com codebright/exporta_campos.py nz, em
+# $SAIDA/campos/<modelo>_<solo>_I<I>/campo_<t>h.csv (0, 6, 12, 24 e 48 h; o de 0 h e o mesmo em todos).
+# Rodar no PC: SAIDA=~/projects/runs/rahardjo2007/pc_fsmet EXE=$SAIDA/bin/Rahardjo2007 CASOS_ARQ=$PWD/casos_fsmet.txt
+#   PARALELO=4 THREADS=3 ./rah.sbatch
+#
+# C: os metodos (compara=1 caminho=1): arco e SRM convencional nos 5 niveis e a tabela de variantes no ultimo;
+#    73 problemas: o estado inicial e os 3 modelos x 6 casos x 6, 12, 24 e 48 h
+C_0h solo=f50 I=36 modelo=iii tempos=0 compara=1 caminho=1 externo=../campos/iii_f50_I36/campo rotulo=met
+C_iii_f50_I36 solo=f50 I=36 modelo=iii tempos=6,12,24,48 compara=1 caminho=1 externo=../campos/iii_f50_I36/campo rotulo=met
+C_ii_f50_I36 solo=f50 I=36 modelo=ii tempos=6,12,24,48 compara=1 caminho=1 externo=../campos/ii_f50_I36/campo rotulo=met
+C_i_f50_I36 solo=f50 I=36 modelo=i tempos=6,12,24,48 compara=1 caminho=1 externo=../campos/i_f50_I36/campo rotulo=met
+C_iii_f50_I180 solo=f50 I=180 modelo=iii tempos=6,12,24,48 compara=1 caminho=1 externo=../campos/iii_f50_I180/campo rotulo=met
+C_ii_f50_I180 solo=f50 I=180 modelo=ii tempos=6,12,24,48 compara=1 caminho=1 externo=../campos/ii_f50_I180/campo rotulo=met
+C_i_f50_I180 solo=f50 I=180 modelo=i tempos=6,12,24,48 compara=1 caminho=1 externo=../campos/i_f50_I180/campo rotulo=met
+C_iii_f10_I90 solo=f10 I=90 modelo=iii tempos=6,12,24,48 compara=1 caminho=1 externo=../campos/iii_f10_I90/campo rotulo=met
+C_ii_f10_I90 solo=f10 I=90 modelo=ii tempos=6,12,24,48 compara=1 caminho=1 externo=../campos/ii_f10_I90/campo rotulo=met
+C_i_f10_I90 solo=f10 I=90 modelo=i tempos=6,12,24,48 compara=1 caminho=1 externo=../campos/i_f10_I90/campo rotulo=met
+C_iii_f10_I900 solo=f10 I=900 modelo=iii tempos=6,12,24,48 compara=1 caminho=1 externo=../campos/iii_f10_I900/campo rotulo=met
+C_ii_f10_I900 solo=f10 I=900 modelo=ii tempos=6,12,24,48 compara=1 caminho=1 externo=../campos/ii_f10_I900/campo rotulo=met
+C_i_f10_I900 solo=f10 I=900 modelo=i tempos=6,12,24,48 compara=1 caminho=1 externo=../campos/i_f10_I900/campo rotulo=met
+C_iii_f100_I9 solo=f100 I=9 modelo=iii tempos=6,12,24,48 compara=1 caminho=1 externo=../campos/iii_f100_I9/campo rotulo=met
+C_ii_f100_I9 solo=f100 I=9 modelo=ii tempos=6,12,24,48 compara=1 caminho=1 externo=../campos/ii_f100_I9/campo rotulo=met
+C_i_f100_I9 solo=f100 I=9 modelo=i tempos=6,12,24,48 compara=1 caminho=1 externo=../campos/i_f100_I9/campo rotulo=met
+C_iii_f100_I36 solo=f100 I=36 modelo=iii tempos=6,12,24,48 compara=1 caminho=1 externo=../campos/iii_f100_I36/campo rotulo=met
+C_ii_f100_I36 solo=f100 I=36 modelo=ii tempos=6,12,24,48 compara=1 caminho=1 externo=../campos/ii_f100_I36/campo rotulo=met
+C_i_f100_I36 solo=f100 I=36 modelo=i tempos=6,12,24,48 compara=1 caminho=1 externo=../campos/i_f100_I36/campo rotulo=met
+#
+# M: as malhas, com o patamar apertado (1e-4, ate 300 passos): un = refinamento uniforme (frac=0: 140 a 35840
+#    triangulos), ad = adaptativo ate o nivel 7, f005/f02/f05 = outro limiar da marcacao; 8 problemas
+M_ad_0h solo=f50 I=36 modelo=iii tempos=0 nref=7 patamar=1e-4 maxpassos=300 externo=../campos/iii_f50_I36/campo rotulo=ad
+M_ad_iii_f50_I36 solo=f50 I=36 modelo=iii tempos=24 nref=7 patamar=1e-4 maxpassos=300 externo=../campos/iii_f50_I36/campo rotulo=ad
+M_ad_ii_f50_I36 solo=f50 I=36 modelo=ii tempos=24 nref=7 patamar=1e-4 maxpassos=300 externo=../campos/ii_f50_I36/campo rotulo=ad
+M_ad_i_f50_I36 solo=f50 I=36 modelo=i tempos=24 nref=7 patamar=1e-4 maxpassos=300 externo=../campos/i_f50_I36/campo rotulo=ad
+M_ad_iii_f10_I900 solo=f10 I=900 modelo=iii tempos=24 nref=7 patamar=1e-4 maxpassos=300 externo=../campos/iii_f10_I900/campo rotulo=ad
+M_ad_iii_f100_I36 solo=f100 I=36 modelo=iii tempos=24 nref=7 patamar=1e-4 maxpassos=300 externo=../campos/iii_f100_I36/campo rotulo=ad
+M_ad_i_f100_I9 solo=f100 I=9 modelo=i tempos=24 nref=7 patamar=1e-4 maxpassos=300 externo=../campos/i_f100_I9/campo rotulo=ad
+M_ad_i_f10_I90 solo=f10 I=90 modelo=i tempos=24 nref=7 patamar=1e-4 maxpassos=300 externo=../campos/i_f10_I90/campo rotulo=ad
+M_f005_0h solo=f50 I=36 modelo=iii tempos=0 nref=7 frac=0.05 patamar=1e-4 maxpassos=300 externo=../campos/iii_f50_I36/campo rotulo=f005
+M_f02_0h solo=f50 I=36 modelo=iii tempos=0 nref=7 frac=0.2 patamar=1e-4 maxpassos=300 externo=../campos/iii_f50_I36/campo rotulo=f02
+M_f05_0h solo=f50 I=36 modelo=iii tempos=0 nref=7 frac=0.5 patamar=1e-4 maxpassos=300 externo=../campos/iii_f50_I36/campo rotulo=f05
+M_f005_iii_f50_I36 solo=f50 I=36 modelo=iii tempos=24 nref=7 frac=0.05 patamar=1e-4 maxpassos=300 externo=../campos/iii_f50_I36/campo rotulo=f005
+M_f02_iii_f50_I36 solo=f50 I=36 modelo=iii tempos=24 nref=7 frac=0.2 patamar=1e-4 maxpassos=300 externo=../campos/iii_f50_I36/campo rotulo=f02
+M_f05_iii_f50_I36 solo=f50 I=36 modelo=iii tempos=24 nref=7 frac=0.5 patamar=1e-4 maxpassos=300 externo=../campos/iii_f50_I36/campo rotulo=f05
+M_f005_i_f50_I36 solo=f50 I=36 modelo=i tempos=24 nref=7 frac=0.05 patamar=1e-4 maxpassos=300 externo=../campos/i_f50_I36/campo rotulo=f005
+M_f02_i_f50_I36 solo=f50 I=36 modelo=i tempos=24 nref=7 frac=0.2 patamar=1e-4 maxpassos=300 externo=../campos/i_f50_I36/campo rotulo=f02
+M_f05_i_f50_I36 solo=f50 I=36 modelo=i tempos=24 nref=7 frac=0.5 patamar=1e-4 maxpassos=300 externo=../campos/i_f50_I36/campo rotulo=f05
+M_un_0h solo=f50 I=36 modelo=iii tempos=0 nref=4 frac=0 patamar=1e-4 maxpassos=300 externo=../campos/iii_f50_I36/campo rotulo=un
+M_un_iii_f50_I36 solo=f50 I=36 modelo=iii tempos=24 nref=4 frac=0 patamar=1e-4 maxpassos=300 externo=../campos/iii_f50_I36/campo rotulo=un
+M_un_ii_f50_I36 solo=f50 I=36 modelo=ii tempos=24 nref=4 frac=0 patamar=1e-4 maxpassos=300 externo=../campos/ii_f50_I36/campo rotulo=un
+M_un_i_f50_I36 solo=f50 I=36 modelo=i tempos=24 nref=4 frac=0 patamar=1e-4 maxpassos=300 externo=../campos/i_f50_I36/campo rotulo=un
+M_un_iii_f10_I900 solo=f10 I=900 modelo=iii tempos=24 nref=4 frac=0 patamar=1e-4 maxpassos=300 externo=../campos/iii_f10_I900/campo rotulo=un
+M_un_iii_f100_I36 solo=f100 I=36 modelo=iii tempos=24 nref=4 frac=0 patamar=1e-4 maxpassos=300 externo=../campos/iii_f100_I36/campo rotulo=un
+M_un_i_f100_I9 solo=f100 I=9 modelo=i tempos=24 nref=4 frac=0 patamar=1e-4 maxpassos=300 externo=../campos/i_f100_I9/campo rotulo=un
+M_un_i_f10_I90 solo=f10 I=90 modelo=i tempos=24 nref=4 frac=0 patamar=1e-4 maxpassos=300 externo=../campos/i_f10_I90/campo rotulo=un
+#
+# F: o F do peso (fs0=0.4 no lugar de 0,8), nos 73 problemas, so o arco
+F_0h solo=f50 I=36 modelo=iii tempos=0 fs0=0.4 externo=../campos/iii_f50_I36/campo rotulo=fs04
+F_iii_f50_I36 solo=f50 I=36 modelo=iii tempos=6,12,24,48 fs0=0.4 externo=../campos/iii_f50_I36/campo rotulo=fs04
+F_ii_f50_I36 solo=f50 I=36 modelo=ii tempos=6,12,24,48 fs0=0.4 externo=../campos/ii_f50_I36/campo rotulo=fs04
+F_i_f50_I36 solo=f50 I=36 modelo=i tempos=6,12,24,48 fs0=0.4 externo=../campos/i_f50_I36/campo rotulo=fs04
+F_iii_f50_I180 solo=f50 I=180 modelo=iii tempos=6,12,24,48 fs0=0.4 externo=../campos/iii_f50_I180/campo rotulo=fs04
+F_ii_f50_I180 solo=f50 I=180 modelo=ii tempos=6,12,24,48 fs0=0.4 externo=../campos/ii_f50_I180/campo rotulo=fs04
+F_i_f50_I180 solo=f50 I=180 modelo=i tempos=6,12,24,48 fs0=0.4 externo=../campos/i_f50_I180/campo rotulo=fs04
+F_iii_f10_I90 solo=f10 I=90 modelo=iii tempos=6,12,24,48 fs0=0.4 externo=../campos/iii_f10_I90/campo rotulo=fs04
+F_ii_f10_I90 solo=f10 I=90 modelo=ii tempos=6,12,24,48 fs0=0.4 externo=../campos/ii_f10_I90/campo rotulo=fs04
+F_i_f10_I90 solo=f10 I=90 modelo=i tempos=6,12,24,48 fs0=0.4 externo=../campos/i_f10_I90/campo rotulo=fs04
+F_iii_f10_I900 solo=f10 I=900 modelo=iii tempos=6,12,24,48 fs0=0.4 externo=../campos/iii_f10_I900/campo rotulo=fs04
+F_ii_f10_I900 solo=f10 I=900 modelo=ii tempos=6,12,24,48 fs0=0.4 externo=../campos/ii_f10_I900/campo rotulo=fs04
+F_i_f10_I900 solo=f10 I=900 modelo=i tempos=6,12,24,48 fs0=0.4 externo=../campos/i_f10_I900/campo rotulo=fs04
+F_iii_f100_I9 solo=f100 I=9 modelo=iii tempos=6,12,24,48 fs0=0.4 externo=../campos/iii_f100_I9/campo rotulo=fs04
+F_ii_f100_I9 solo=f100 I=9 modelo=ii tempos=6,12,24,48 fs0=0.4 externo=../campos/ii_f100_I9/campo rotulo=fs04
+F_i_f100_I9 solo=f100 I=9 modelo=i tempos=6,12,24,48 fs0=0.4 externo=../campos/i_f100_I9/campo rotulo=fs04
+F_iii_f100_I36 solo=f100 I=36 modelo=iii tempos=6,12,24,48 fs0=0.4 externo=../campos/iii_f100_I36/campo rotulo=fs04
+F_ii_f100_I36 solo=f100 I=36 modelo=ii tempos=6,12,24,48 fs0=0.4 externo=../campos/ii_f100_I36/campo rotulo=fs04
+F_i_f100_I36 solo=f100 I=36 modelo=i tempos=6,12,24,48 fs0=0.4 externo=../campos/i_f100_I36/campo rotulo=fs04
+#
+# R: a repeticao (a montagem em paralelo soma em outra ordem a cada rodada: o arredondamento muda): os 8
+#    problemas das malhas, 4 vezes cada, com a tabela dos metodos
+R1_0h solo=f50 I=36 modelo=iii tempos=0 compara=1 externo=../campos/iii_f50_I36/campo rotulo=rep1
+R1_iii_f50_I36 solo=f50 I=36 modelo=iii tempos=24 compara=1 externo=../campos/iii_f50_I36/campo rotulo=rep1
+R1_ii_f50_I36 solo=f50 I=36 modelo=ii tempos=24 compara=1 externo=../campos/ii_f50_I36/campo rotulo=rep1
+R1_i_f50_I36 solo=f50 I=36 modelo=i tempos=24 compara=1 externo=../campos/i_f50_I36/campo rotulo=rep1
+R1_iii_f10_I900 solo=f10 I=900 modelo=iii tempos=24 compara=1 externo=../campos/iii_f10_I900/campo rotulo=rep1
+R1_iii_f100_I36 solo=f100 I=36 modelo=iii tempos=24 compara=1 externo=../campos/iii_f100_I36/campo rotulo=rep1
+R1_i_f100_I9 solo=f100 I=9 modelo=i tempos=24 compara=1 externo=../campos/i_f100_I9/campo rotulo=rep1
+R1_i_f10_I90 solo=f10 I=90 modelo=i tempos=24 compara=1 externo=../campos/i_f10_I90/campo rotulo=rep1
+R2_0h solo=f50 I=36 modelo=iii tempos=0 compara=1 externo=../campos/iii_f50_I36/campo rotulo=rep2
+R2_iii_f50_I36 solo=f50 I=36 modelo=iii tempos=24 compara=1 externo=../campos/iii_f50_I36/campo rotulo=rep2
+R2_ii_f50_I36 solo=f50 I=36 modelo=ii tempos=24 compara=1 externo=../campos/ii_f50_I36/campo rotulo=rep2
+R2_i_f50_I36 solo=f50 I=36 modelo=i tempos=24 compara=1 externo=../campos/i_f50_I36/campo rotulo=rep2
+R2_iii_f10_I900 solo=f10 I=900 modelo=iii tempos=24 compara=1 externo=../campos/iii_f10_I900/campo rotulo=rep2
+R2_iii_f100_I36 solo=f100 I=36 modelo=iii tempos=24 compara=1 externo=../campos/iii_f100_I36/campo rotulo=rep2
+R2_i_f100_I9 solo=f100 I=9 modelo=i tempos=24 compara=1 externo=../campos/i_f100_I9/campo rotulo=rep2
+R2_i_f10_I90 solo=f10 I=90 modelo=i tempos=24 compara=1 externo=../campos/i_f10_I90/campo rotulo=rep2
+R3_0h solo=f50 I=36 modelo=iii tempos=0 compara=1 externo=../campos/iii_f50_I36/campo rotulo=rep3
+R3_iii_f50_I36 solo=f50 I=36 modelo=iii tempos=24 compara=1 externo=../campos/iii_f50_I36/campo rotulo=rep3
+R3_ii_f50_I36 solo=f50 I=36 modelo=ii tempos=24 compara=1 externo=../campos/ii_f50_I36/campo rotulo=rep3
+R3_i_f50_I36 solo=f50 I=36 modelo=i tempos=24 compara=1 externo=../campos/i_f50_I36/campo rotulo=rep3
+R3_iii_f10_I900 solo=f10 I=900 modelo=iii tempos=24 compara=1 externo=../campos/iii_f10_I900/campo rotulo=rep3
+R3_iii_f100_I36 solo=f100 I=36 modelo=iii tempos=24 compara=1 externo=../campos/iii_f100_I36/campo rotulo=rep3
+R3_i_f100_I9 solo=f100 I=9 modelo=i tempos=24 compara=1 externo=../campos/i_f100_I9/campo rotulo=rep3
+R3_i_f10_I90 solo=f10 I=90 modelo=i tempos=24 compara=1 externo=../campos/i_f10_I90/campo rotulo=rep3
+R4_0h solo=f50 I=36 modelo=iii tempos=0 compara=1 externo=../campos/iii_f50_I36/campo rotulo=rep4
+R4_iii_f50_I36 solo=f50 I=36 modelo=iii tempos=24 compara=1 externo=../campos/iii_f50_I36/campo rotulo=rep4
+R4_ii_f50_I36 solo=f50 I=36 modelo=ii tempos=24 compara=1 externo=../campos/ii_f50_I36/campo rotulo=rep4
+R4_i_f50_I36 solo=f50 I=36 modelo=i tempos=24 compara=1 externo=../campos/i_f50_I36/campo rotulo=rep4
+R4_iii_f10_I900 solo=f10 I=900 modelo=iii tempos=24 compara=1 externo=../campos/iii_f10_I900/campo rotulo=rep4
+R4_iii_f100_I36 solo=f100 I=36 modelo=iii tempos=24 compara=1 externo=../campos/iii_f100_I36/campo rotulo=rep4
+R4_i_f100_I9 solo=f100 I=9 modelo=i tempos=24 compara=1 externo=../campos/i_f100_I9/campo rotulo=rep4
+R4_i_f10_I90 solo=f10 I=90 modelo=i tempos=24 compara=1 externo=../campos/i_f10_I90/campo rotulo=rep4

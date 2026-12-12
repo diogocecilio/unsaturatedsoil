@@ -1,0 +1,55 @@
+# Campanha B (runs/rahardjo2007/pc_sens): a sensibilidade as hipoteses, com opcoes que o programa ja tinha. FS de
+# hora em hora de 0 a 48 h. Rodar no PC: SAIDA=~/projects/runs/rahardjo2007/pc_sens EXE=<binario>
+#   CASOS_ARQ=$PWD/casos_sens.txt PARALELO=4 THREADS=3 ./rah.sbatch
+#
+# 1. chi = S_w (no lugar de chi = 1) nos tres modelos, f50 a 18 e 36 mm/h
+chi_iii_f50_I36 solo=f50 I=36 modelo=iii chi=sw tempos=1h rotulo=chisw
+chi_ii_f50_I36 solo=f50 I=36 modelo=ii chi=sw tempos=1h rotulo=chisw
+chi_i_f50_I36 solo=f50 I=36 modelo=i chi=sw tempos=1h rotulo=chisw
+chi_iii_f50_I18 solo=f50 I=18 modelo=iii chi=sw tempos=1h rotulo=chisw
+chi_ii_f50_I18 solo=f50 I=18 modelo=ii chi=sw tempos=1h rotulo=chisw
+chi_i_f50_I18 solo=f50 I=18 modelo=i chi=sw tempos=1h rotulo=chisw
+#
+# 2. a rigidez do esqueleto (E = 5 e 100 MPa no lugar de 20 MPa) nos modelos (ii) e (i), f50 a 36 e 90 mm/h
+rig_E5_ii_f50_I36 solo=f50 I=36 modelo=ii E=5e3 tempos=1h rotulo=E5
+rig_E5_i_f50_I36 solo=f50 I=36 modelo=i E=5e3 tempos=1h rotulo=E5
+rig_E100_ii_f50_I36 solo=f50 I=36 modelo=ii E=1e5 tempos=1h rotulo=E100
+rig_E100_i_f50_I36 solo=f50 I=36 modelo=i E=1e5 tempos=1h rotulo=E100
+rig_E5_ii_f50_I90 solo=f50 I=90 modelo=ii E=5e3 tempos=1h rotulo=E5
+rig_E5_i_f50_I90 solo=f50 I=90 modelo=i E=5e3 tempos=1h rotulo=E5
+rig_E100_ii_f50_I90 solo=f50 I=90 modelo=ii E=1e5 tempos=1h rotulo=E100
+rig_E100_i_f50_I90 solo=f50 I=90 modelo=i E=1e5 tempos=1h rotulo=E100
+#
+# 3. as historias nas verticais de controle do modelo (ii) (as do (iii) e do (i) estao em fermi_tensoes)
+lc_ii_f50_I36 solo=f50 I=36 tempos=1h so_transiente=1 linhas=20,35 tensoes=1 modelo=ii
+#
+# 4. as 5 do casos_cb_vg.txt (van Genuchten, k_ra de Mualem, E = 2e7) que pararam com o piso 1e-4: de novo com 1e-3
+vg_i_f50_I54 solo=f50 I=54 modelo=i retencao=vg avg=0.04386 nvg=1.2653 E=2e7 kra=mualem tempos=1h rotulo=vg kramin=1e-3
+vg_i_f50_I90 solo=f50 I=90 modelo=i retencao=vg avg=0.04386 nvg=1.2653 E=2e7 kra=mualem tempos=1h rotulo=vg kramin=1e-3
+vg_i_f50_I180 solo=f50 I=180 modelo=i retencao=vg avg=0.04386 nvg=1.2653 E=2e7 kra=mualem tempos=1h rotulo=vg kramin=1e-3
+vg_i_f10_I360 solo=f10 I=360 modelo=i retencao=vg avg=0.17225 nvg=1.3246 E=2e7 kra=mualem tempos=1h rotulo=vg kramin=1e-3
+vg_i_f10_I900 solo=f10 I=900 modelo=i retencao=vg avg=0.17225 nvg=1.3246 E=2e7 kra=mualem tempos=1h rotulo=vg kramin=1e-3
+#
+# 5. a lei de k_ra isolada: as 21 vg_i do casos_cb_vg.txt com o k_ra de Brooks-Corey no lugar do de Mualem (o
+#    mesmo van Genuchten, o mesmo E = 2e7 e o mesmo piso de cada uma: 1e-3 nas 5 refeitas, 1e-4 nas outras)
+bc_i_f50_I3.6 solo=f50 I=3.6 modelo=i retencao=vg avg=0.04386 nvg=1.2653 E=2e7 tempos=1h rotulo=vgbc
+bc_i_f50_I9 solo=f50 I=9 modelo=i retencao=vg avg=0.04386 nvg=1.2653 E=2e7 tempos=1h rotulo=vgbc
+bc_i_f50_I18 solo=f50 I=18 modelo=i retencao=vg avg=0.04386 nvg=1.2653 E=2e7 tempos=1h rotulo=vgbc
+bc_i_f50_I36 solo=f50 I=36 modelo=i retencao=vg avg=0.04386 nvg=1.2653 E=2e7 tempos=1h rotulo=vgbc
+bc_i_f50_I54 solo=f50 I=54 modelo=i retencao=vg avg=0.04386 nvg=1.2653 E=2e7 tempos=1h rotulo=vgbc kramin=1e-3
+bc_i_f50_I90 solo=f50 I=90 modelo=i retencao=vg avg=0.04386 nvg=1.2653 E=2e7 tempos=1h rotulo=vgbc kramin=1e-3
+bc_i_f50_I180 solo=f50 I=180 modelo=i retencao=vg avg=0.04386 nvg=1.2653 E=2e7 tempos=1h rotulo=vgbc kramin=1e-3
+bc_i_f100_I0.9 solo=f100 I=0.9 modelo=i retencao=vg avg=0.02639 nvg=1.219 E=2e7 tempos=1h rotulo=vgbc
+bc_i_f100_I1.8 solo=f100 I=1.8 modelo=i retencao=vg avg=0.02639 nvg=1.219 E=2e7 tempos=1h rotulo=vgbc
+bc_i_f100_I3.6 solo=f100 I=3.6 modelo=i retencao=vg avg=0.02639 nvg=1.219 E=2e7 tempos=1h rotulo=vgbc
+bc_i_f100_I5.4 solo=f100 I=5.4 modelo=i retencao=vg avg=0.02639 nvg=1.219 E=2e7 tempos=1h rotulo=vgbc
+bc_i_f100_I9 solo=f100 I=9 modelo=i retencao=vg avg=0.02639 nvg=1.219 E=2e7 tempos=1h rotulo=vgbc
+bc_i_f100_I18 solo=f100 I=18 modelo=i retencao=vg avg=0.02639 nvg=1.219 E=2e7 tempos=1h rotulo=vgbc
+bc_i_f100_I36 solo=f100 I=36 modelo=i retencao=vg avg=0.02639 nvg=1.219 E=2e7 tempos=1h rotulo=vgbc
+bc_i_f10_I9 solo=f10 I=9 modelo=i retencao=vg avg=0.17225 nvg=1.3246 E=2e7 tempos=1h rotulo=vgbc
+bc_i_f10_I18 solo=f10 I=18 modelo=i retencao=vg avg=0.17225 nvg=1.3246 E=2e7 tempos=1h rotulo=vgbc
+bc_i_f10_I36 solo=f10 I=36 modelo=i retencao=vg avg=0.17225 nvg=1.3246 E=2e7 tempos=1h rotulo=vgbc
+bc_i_f10_I90 solo=f10 I=90 modelo=i retencao=vg avg=0.17225 nvg=1.3246 E=2e7 tempos=1h rotulo=vgbc
+bc_i_f10_I180 solo=f10 I=180 modelo=i retencao=vg avg=0.17225 nvg=1.3246 E=2e7 tempos=1h rotulo=vgbc
+bc_i_f10_I360 solo=f10 I=360 modelo=i retencao=vg avg=0.17225 nvg=1.3246 E=2e7 tempos=1h rotulo=vgbc kramin=1e-3
+bc_i_f10_I900 solo=f10 I=900 modelo=i retencao=vg avg=0.17225 nvg=1.3246 E=2e7 tempos=1h rotulo=vgbc kramin=1e-3

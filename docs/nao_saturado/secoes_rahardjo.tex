@@ -1,0 +1,822 @@
+%======================================================================
+\section{Implementa\c{c}\~ao no NeoPZ e reprodu\c{c}\~ao de Rahardjo et al.\ (2007)}\label{sec:rahardjo}
+%======================================================================
+
+\begin{sloppypar}
+A formula\c{c}\~ao das Se\c{c}\~oes 1--13 foi implementada no NeoPZ e aplicada aos estudos param\'etricos de
+Rahardjo, Ong, Rezaur e Leong (2007), \emph{Factors controlling instability of homogeneous soil slopes under
+rainfall}, J.\ Geotech.\ Geoenviron.\ Eng.\ 133(12):1532--1543. O c\'odigo \'e a vers\~ao C++ do programa Python
+de refer\^encia \texttt{talude3f} (\texttt{nsat3.py}, \texttt{caso.py}) e est\'a na classe \texttt{TPZMatUnsaturatedUPwPa} (material, em \texttt{Material/Plasticity}) e no projeto
+\texttt{Projects/SlopeRainfall} (problema, scripts das s\'eries, figuras e anima\c{c}\~oes).
+\end{sloppypar}
+
+\subsection{Material e an\'alise}
+
+\begin{itemize}
+\item \textbf{Inc\'ognitas e espa\c{c}os.} Deslocamento $\mathbf u$ em H1 quadr\'atico e $p_w$, $p_a$ em H1 linear
+(Taylor--Hood, que satisfaz a condi\c{c}\~ao LBB, Se\c{c}\~ao 13.9), tri\^angulos em deforma\c{c}\~ao plana, regra de
+3 pontos (exata para o grau 2) e mem\'oria do estado elastopl\'astico em cada ponto.
+\item \textbf{Tens\~ao.} $\boldsymbol\sigma=\boldsymbol\sigma'-\alpha\,p_B\,\Id$ com
+$p_B=\chi p_w+(1-\chi)p_a$; $\chi=S_w$ (Se\c{c}\~ao 3) ou $\chi$ constante. Rahardjo et al.\ usam a envolt\'oria de
+Fredlund et al.\ (1978) com $\phi^b=\phi'$, isto \'e, $\chi=\tan\phi^b/\tan\phi'=1$. A tens\~ao efetiva \'e dada pelo
+Mohr--Coulomb com proje\c{c}\~ao anal\'itica e tangente consistente
+(\texttt{TPZPlasticStepVoigt<TPZYCMohrCoulombPV2>}), associativo ($\psi=\phi'$).
+\item \textbf{Leis hidr\'aulicas} (\texttt{TPZUnsaturatedHydraulics}): reten\c{c}\~ao de Fredlund e Xing (1994) com
+$C(\psi)=1$, $S_w=[\ln(e+(p_c/a)^n)]^{-m}$, ou van Genuchten (Se\c{c}\~ao 3); $k_{rw}=S_e^{\,p}$ (Leong e Rahardjo
+1997) ou Mualem; $k_{ra}$ de Brooks--Corey ou Mualem, com m\'inimos $k_{rw}^{\min}$, $k_{ra}^{\min}$
+(Se\c{c}\~ao 13.9).
+\item \textbf{Darcy} (Se\c{c}\~ao 5) com tensor de condutividade saturada
+\begin{equation}
+\mathbf K=\mathbf R(\theta)\begin{bmatrix}k_1&0\\0&k_2\end{bmatrix}\mathbf R(\theta)^{\mathsf T},\qquad
+\boldsymbol\lambda_w=\frac{k_{rw}}{\gamma_w}\mathbf K,\qquad
+\boldsymbol\lambda_a=\frac{k_{ra}}{\gamma_w}\frac{\mu_w}{\mu_a}\mathbf K,
+\end{equation}
+($\theta$ = dire\c{c}\~ao de $k_1$ a partir do eixo $x$); o termo $g_a=c_a\,\mathbf q_a\cdot\nabla p_a$ do ar
+(Se\c{c}\~ao 13.4) \'e mantido.
+\item \textbf{Armazenamento} (Se\c{c}\~oes 7--8): $S_\pi(\alpha\Delta\varepsilon_v+\eta\Delta p_B)+nS_w\Delta p_w/K_w$
+nos pontos de integra\c{c}\~ao e $n\Delta S_\pi$, $nS_a\Delta p_a/p_a^{\mathrm{abs}}$ concentrados nos v\'ertices
+(forma secante conservativa $n(S^{n+1}-S^n)$; Se\c{c}\~ao 13.9). A porosidade \'e constante nos coeficientes
+(fechamento de primeira ordem com $\alpha=1$ e gr\~aos incompress\'iveis, Se\c{c}\~ao 9).
+\item \textbf{Newton.} Res\'iduos de Euler impl\'icito (Se\c{c}\~ao 13.7) com as equa\c{c}\~oes de massa multiplicadas
+por $\Delta t$ e \textbf{jacobiano consistente completo} (inclui $\partial\lambda/\partial p$, $\partial S/\partial p$,
+$\partial c_a/\partial p_a$, $\partial\chi/\partial p$ e a anisotropia); a converg\^encia quadr\'atica foi verificada
+(res\'iduo das equa\c{c}\~oes de massa $5\cdot10^{-5}\to3\cdot10^{-9}\to2\cdot10^{-15}$). As condi\c{c}\~oes de
+Dirichlet s\~ao eliminadas pelo filtro de equa\c{c}\~oes e o sistema \'e resolvido com Pardiso (MKL).
+\item \textbf{Chuva.} Fluxo na proje\c{c}\~ao horizontal da superf\'icie com a condi\c{c}\~ao unilateral
+$p_w\le0$, infiltra\c{c}\~ao $\le I_r$, complementaridade (conjunto ativo de v\'ertices alagados, como a face de
+percola\c{c}\~ao da Se\c{c}\~ao~\ref{sec:barragem}); sem chuva a mesma condi\c{c}\~ao \'e uma face de percola\c{c}\~ao.
+\item \textbf{Variantes} usadas na compara\c{c}\~ao: (i) \emph{modelo completo}: acoplamento hidromec\^anico e ar
+ativo ($p_a=0$ s\'o na superf\'icie); (ii) \emph{ar passivo}: $p_a=0$ em todo o dom\'inio; (iii)
+\emph{desacoplado com ar passivo}: os termos $S_\pi(\alpha\Delta\varepsilon_v+\eta\Delta p_B)$ s\~ao retirados das
+equa\c{c}\~oes de massa (percola\c{c}\~ao em esqueleto r\'igido, como no SEEP/W); o equil\'ibrio continua usando as
+press\~oes. A variante (iii) re\'une as hip\'oteses do artigo.
+\end{itemize}
+
+\subsection{Problema, par\^ametros e fator de seguran\c{c}a}
+
+A geometria \'e a da Fig.~2 do artigo: base em $y=0$, p\'e em $y=2H_s$, crista em $y=3H_s$, plat\^os de $3H_s$ na
+crista e no p\'e, face com inclina\c{c}\~ao $\alpha$; malhas de tri\^angulos do gmsh com 0,75~m at\'e 2~m de
+profundidade, crescendo at\'e $0{,}3H_s$ (1684 tri\^angulos e 8874 equa\c{c}\~oes para $H_s=10$~m, $\alpha=45^\circ$;
+6696 tri\^angulos e 32\,572 equa\c{c}\~oes para $H_s=40$~m). Os par\^ametros est\~ao na Tabela~\ref{tab:par}.
+
+\begin{table}[htbp]
+\centering
+\caption{Par\^ametros das an\'alises (Tabela~1 do artigo e hip\'oteses de \texttt{talude3f}).}\label{tab:par}
+\small
+\begin{tabular}{p{3.6cm}p{8.6cm}l}
+\toprule
+Grandeza & Valor & Origem\\
+\midrule
+Solos $f_{10,-4}$, $f_{50,-5}$, $f_{100,-6}$ & $a=10$, 50, 100~kPa; $k_s=10^{-4}$, $10^{-5}$, $10^{-6}$~m/s & artigo\\
+Reten\c{c}\~ao e $k_{rw}$ & Fredlund--Xing $n=m=1$, $\theta_s=0{,}45$; $k_w=k_s\Theta^4$ & artigo\\
+Resist\^encia & $c'=10$~kPa, $\phi'=\phi^b=26^\circ$ ($\chi=1$), $\gamma=20$~kN/m$^3$ & artigo\\
+Condi\c{c}\~ao inicial & NA a $H_w$ abaixo do p\'e, inclinado de $7^\circ$; suc\c{c}\~ao $\le75$~kPa & artigo\\
+Chuva & $I_r$ durante 24~h; 48~h simuladas (240~h na S\'erie A) & artigo\\
+Elasticidade, dilat\^ancia & $E=20$~MPa, $\nu=0{,}3$, $\psi=\phi'$ & hip\'otese\\
+Ar & Brooks--Corey $\lambda=3$, $k_{ra}^{\min}=10^{-4}$, $\mu_w/\mu_a=55{,}6$, g\'as ideal & hip\'otese\\
+\'Agua & $K_w=2{,}2$~GPa, $\gamma_w=9{,}81$~kN/m$^3$ & hip\'otese\\
+Passos de tempo & 15~min na chuva, 1~h nas 24~h seguintes, 4~h depois; bissec\c{c}\~ao & \texttt{talude3f}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Contornos: base fixa e laterais em rolete; carga total imposta nas laterais abaixo do NA; base e laterais acima do
+NA imperme\'aveis; $p_a=0$ na superf\'icie. O estado inicial \'e o peso pr\'oprio aplicado em 4 incrementos com as
+press\~oes congeladas, seguido de $\mathbf u=\mathbf 0$ com $\boldsymbol\sigma'$ mantida.
+
+O artigo calcula o FS por Bishop simplificado (SLOPE/W) com as poropress\~oes de cada instante. Aqui, em cada
+instante, faz-se uma an\'alise independente com $p_w$ e $p_a$ congeladas (o material assembla s\'o o equil\'ibrio) e a
+mem\'oria do transiente \'e restaurada depois:
+\begin{itemize}
+\item \textbf{Redu\c{c}\~ao de resist\^encia (SRM)}: estado geost\'atico com $c'/F_0$, $\tan\phi'/F_0$
+($F_0=0{,}6$, para encontrar FS $<1$) e aumento de $F$ at\'e a perda de converg\^encia (bissec\c{c}\~ao at\'e 0,01). \'E
+o FS comparado com o do artigo.
+\item \textbf{Aumento da gravidade (GI)}: a partir do estado sem peso, $\lambda$ multiplica o peso do solo e a parte
+positiva de $p_B$; a suc\c{c}\~ao \'e mantida (multiplic\'a-la por $\lambda$ faria a resist\^encia crescer com o peso e
+o talude nunca romperia).
+\end{itemize}
+
+Foram calculados 144 casos: S\'eries A (36), B (21, nas tr\^es variantes), C (15) e D (12), e 18 casos de
+anisotropia. O tempo m\'edio por caso de 48~h foi de 13--26~min com $H_s=10$~m (um n\'ucleo) e cerca de 4~h com
+$H_s=40$~m.
+
+\subsection{Fator de seguran\c{c}a inicial}
+
+O FS inicial coincide com o do artigo em todas as geometrias (Tabela~\ref{tab:fsini}), o que valida a geometria, o
+estado inicial, a tens\~ao de Bishop e a an\'alise de estabilidade por elementos finitos.
+
+\begin{table}[htbp]
+\centering
+\caption{FS inicial: NeoPZ (SRM) e Rahardjo et al.\ (2007).}\label{tab:fsini}
+\begin{tabular}{lcccc}
+\toprule
+S\'erie A ($H_s=10$, $H_w=5$~m), $\alpha$ & $26{,}6^\circ$ & $33{,}7^\circ$ & $45^\circ$ & $63{,}4^\circ$\\
+NeoPZ & 2,547 & 2,350 & 2,119 & 1,775\\
+Tabela 7 ($3{,}153-0{,}023\alpha$) & 2,54 & 2,38 & 2,12 & 1,69\\
+\midrule
+S\'erie D ($\alpha=45^\circ$, $H_w=5$~m), $H_s$ & 5~m & 10~m & 20~m & 40~m\\
+NeoPZ & 3,211 & 2,119 & 1,488 & 1,125\\
+Fig.~10 & 3,22 & 2,11 & 1,50 & 1,12\\
+\bottomrule
+\end{tabular}
+
+\vspace{6pt}
+\begin{tabular}{lccccc}
+\toprule
+S\'erie C ($H_s=10$~m, $\alpha=45^\circ$), $H_w$ & 2,5~m & 5~m & 7,5~m & 10~m & 15~m\\
+NeoPZ & 1,800 & 2,119 & 2,350 & 2,397 & 2,397\\
+Fig.~8 & 1,80 & 2,11 & 2,33 & 2,35 & 2,35\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{S\'erie B: intensidade da chuva}
+
+A Fig.~\ref{fig:Bvar} e a Tabela~\ref{tab:B} comparam o FS m\'inimo das tr\^es variantes com a sigmoide da Eq.~6 do
+artigo, $F_{s(\min)}=A+B/(1+e^{-(I_r-C)/D})$, e a Tabela~\ref{tab:fig5b} compara a evolu\c{c}\~ao no tempo com a
+Fig.~5b. As Figs.~\ref{fig:Bdesac} e \ref{fig:Bcomp} mostram as curvas FS($t$) da variante com as hip\'oteses do
+artigo e do modelo completo.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figuras/B_variantes_fsmin.png}
+\caption{S\'erie B ($H_s=10$~m, $\alpha=45^\circ$, $H_w=5$~m, 24~h de chuva): FS m\'inimo $\times$ $I_r$ nas tr\^es
+variantes do modelo e Eq.~6 do artigo (ajuste aos seus resultados, Fig.~7).}\label{fig:Bvar}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{S\'erie B: FS m\'inimo. Eq.~6: ajuste do artigo; (i) modelo completo; (ii) ar passivo; (iii) desacoplado
+com ar passivo (hip\'oteses do artigo). A variante (iii) foi recalculada depois das corre\c{c}\~oes do avan\c{c}o no
+tempo (limita\c{c}\~oes, Se\c{c}\~ao~\ref{sec:direcoes}) e repetiu todos os valores, exceto os marcados com
+$^*$, que antes paravam \`as 8,5~h com a superf\'icie toda alagada.}
+\label{tab:B}
+\begin{tabular}{llcccc}
+\toprule
+Solo & $I_r$ (mm/h) & Eq.~6 & (i) completo & (ii) ar passivo & (iii) desacoplado\\
+\midrule
+$f_{10,-4}$ & 9 & 1,89 & 1,93 & 1,93 & 1,93\\
+ & 36 & 1,48 & 1,57 & 1,58 & 1,58\\
+ & 90 & 1,05 & 1,15 & 1,16 & 1,15\\
+ & 180 & 0,85 & 1,00 & 0,99 & \textbf{0,86}\\
+ & 360 & 0,81 & 1,00 & 1,00 & \textbf{0,84}$^*$\\
+ & 900 & 0,81 & 0,99 & 0,99 & \textbf{0,84}$^*$\\
+\midrule
+$f_{50,-5}$ & 3,6 & 1,98 & 1,96 & 2,01 & 2,01\\
+ & 9 & 1,79 & 1,74 & 1,86 & 1,85\\
+ & 18 & 1,49 & 1,32 & 1,62 & 1,61\\
+ & 36 & 1,05 & 1,01 & 1,21 & 1,18\\
+ & 54 & 0,89 & 1,00 & 1,03 & \textbf{0,97}\\
+ & 90 & 0,82 & 1,00 & 1,00 & \textbf{0,85}\\
+ & 180 & 0,82 & 1,00 & 0,90 & \textbf{0,84}\\
+\midrule
+$f_{100,-6}$ & 0,9 & 2,04 & 2,01 & 2,06 & 2,06\\
+ & 3,6 & 1,88 & 1,77 & 1,95 & 1,94\\
+ & 9 & 1,55 & 1,36 & 1,70 & 1,69\\
+ & 18 & 1,45 & 1,28 & 1,52 & 1,50\\
+ & 36 & 1,45 & 1,28 & 1,49 & 1,48\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Solo $f_{50,-5}$: FS ao longo do tempo, Fig.~5b do artigo (digitalizada, $\pm0{,}03$) e NeoPZ
+(modelo completo / desacoplado com ar passivo).}\label{tab:fig5b}
+\begin{tabular}{lcccc}
+\toprule
+$I_r$ (mm/h) & $t=6$~h & $t=12$~h & $t=24$~h & $t=48$~h\\
+\midrule
+9 & 2,00 / 2,00 / 2,03 & 1,92 / 1,90 / 1,96 & 1,78 / 1,74 / 1,85 & 1,85 / 1,87 / 1,91\\
+18 & 1,92 / 1,88 / 1,96 & 1,76 / 1,67 / 1,83 & 1,50 / 1,32 / 1,61 & 1,60 / 1,65 / 1,68\\
+36 & 1,72 / 1,61 / 1,82 & 1,40 / 1,18 / 1,57 & 1,04 / 1,00 / 1,18 & 1,24 / 1,51 / 1,33\\
+54 & 1,49 / 1,36 / 1,67 & 1,20 / 1,08 / 1,32 & 0,90 / 1,00 / 0,97 & 1,15 / 1,51 / 1,19\\
+90 & 1,35 / 1,24 / 1,44 & 1,18 / 1,06 / 1,19 & 0,86 / 1,00 / 0,85 & 1,15 / 1,51 / 1,17\\
+180 & 1,33 / 1,20 / 1,37 & 1,14 / 1,06 / 1,16 & 0,82 / 1,00 / 0,84 & 1,15 / 1,52 / 1,17\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figuras/B_passivo_desacoplado_fs.png}
+\caption{S\'erie B, desacoplado com ar passivo (hip\'oteses do artigo). Acima: FS($t$) (c\'irculos: Fig.~5b); abaixo:
+FS m\'inimo $\times$ $I_r$ e Eq.~6.}\label{fig:Bdesac}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figuras/B_fs.png}
+\caption{S\'erie B, modelo completo (acoplado, ar ativo). Linhas tracejadas: FS por aumento da gravidade.}
+\label{fig:Bcomp}
+\end{figure}
+
+Observa\c{c}\~oes:
+\begin{enumerate}
+\item \textbf{Com as hip\'oteses do artigo} (variante iii) o FS m\'inimo segue a sigmoide da Eq.~6 nos tr\^es solos,
+inclusive o patamar inferior (0,84--0,86 contra 0,81--0,82) e a recupera\c{c}\~ao depois da chuva da Fig.~5b. As
+diferen\c{c}as restantes (FS 0,05--0,15 maior nas chuvas moderadas) s\~ao compat\'iveis com SRM $\times$ Bishop e com a
+digitaliza\c{c}\~ao.
+\item \textbf{No modelo completo o FS n\~ao desce abaixo de $\approx1{,}00$.} O transiente acoplado nunca perde o
+equil\'ibrio: com Mohr--Coulomb associativo a plastifica\c{c}\~ao dilata o solo e, com o acoplamento
+$S_w\alpha\,\dot\varepsilon_v$, a dilata\c{c}\~ao reduz $p_w$ (gera suc\c{c}\~ao) e aumenta a resist\^encia: o talude
+estabiliza no limite. O mesmo patamar aparece nas S\'eries A, C e D. A recupera\c{c}\~ao depois da chuva \'e mais r\'apida
+(FS 1,51 em 48~h contra 1,24).
+\item \textbf{O ar ativo reduz o FS nos solos pouco perme\'aveis} ($f_{100}$ com 18~mm/h: 1,28 contra 1,50 com
+$p_a=0$; $f_{50}$ com 18~mm/h: 1,32 contra 1,62). O ar aprisionado sob a frente de umedecimento chega a 50~kPa
+(Fig.~\ref{fig:campos}) e eleva $p_w$ (positiva sob a crista, com suc\c{c}\~ao ainda positiva); com $\chi=1$ a
+tens\~ao efetiva depende de $p_w$.
+\item O FS por aumento da gravidade \'e muito maior que o SRM no estado inicial (5,7 contra 2,1), porque a suc\c{c}\~ao
+mantida \'e uma parcela de resist\^encia que n\~ao cresce com o peso; os dois coincidem perto da ruptura
+(Fig.~\ref{fig:fstempo}).
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figuras/campos_pw_f50_a45_H10_Hw5_I36_B.png}\\
+\includegraphics[width=0.95\textwidth]{figuras/campos_pa_f50_a45_H10_Hw5_I36_B.png}\\
+\includegraphics[width=0.95\textwidth]{figuras/campos_pw_f50_a45_H10_Hw5_I90_B_passivo_desacoplado.png}
+\caption{Campos de press\~ao. Acima e no meio: modelo completo, $f_{50,-5}$, 36~mm/h ($p_w$ e $p_a$); o ar
+pressurizado sob a frente de umedecimento torna $p_w$ positiva perto da superf\'icie. Abaixo: desacoplado com ar
+passivo, 90~mm/h: eleva\c{c}\~ao do len\c{c}ol fre\'atico at\'e a face (categoria I/II da Tabela~3 do artigo).}
+\label{fig:campos}
+\end{figure}
+
+\subsection{S\'erie A: \^angulo do talude}
+
+A Tabela~7 do artigo n\~ao reproduz a pr\'opria Fig.~9 em algumas linhas (por exemplo, $f_{10}$ com 80~mm/h:
+$2{,}830-0{,}027\cdot26{,}6=2{,}11$ na tabela e $\approx1{,}45$ na figura). A compara\c{c}\~ao usa os pontos lidos da
+Fig.~9 ($\pm0{,}05$), Tabela~\ref{tab:A} e Fig.~\ref{fig:A}.
+
+\begin{table}[htbp]
+\centering
+\caption{S\'erie A: FS m\'inimo, NeoPZ (modelo completo) / Fig.~9, para $\alpha=26{,}6$; 33,7; 45 e $63{,}4^\circ$.}
+\label{tab:A}
+\begin{tabular}{llcccc}
+\toprule
+Solo & $I_r$ (mm/h) & $26{,}6^\circ$ & $33{,}7^\circ$ & $45^\circ$ & $63{,}4^\circ$\\
+\midrule
+$f_{10,-4}$ & 9 & 2,37 / 2,35 & 2,17 / 2,16 & 1,93 / 1,88 & 1,60 / 1,45\\
+ & 80 & 1,51 / 1,45 & 1,37 / 1,32 & 1,19 / 1,12 & 1,00 / 0,83\\
+ & 360 & 1,21 / 1,15 & 1,07 / 1,00 & 0,99 / 0,82 & 0,99 / 0,62\\
+$f_{50,-5}$ & 9 & 2,14 / 2,27 & 1,96 / 2,07 & 1,74 / 1,79 & 1,46 / 1,36\\
+ & 36 & 1,34 / 1,43 & 1,16 / 1,27 & 1,01 / 1,04 & 0,74 / 0,76\\
+ & 80 & 1,33 / 1,15 & 1,15 / 1,00 & 1,00 / 0,82 & 1,00 / 0,67\\
+$f_{100,-6}$ & 3,6 & 2,18 / 2,37 & 1,99 / 2,19 & 1,77 / 1,89 & 1,49 / 1,45\\
+ & 9 & 1,84 / 2,12 & 1,61 / 1,92 & 1,36 / 1,55 & 1,17 / 1,11\\
+ & 80 & 1,77 / 2,05 & 1,53 / 1,83 & 1,27 / 1,45 & 1,01 / 1,05\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figuras/A_fs_min_alpha.png}
+\caption{S\'erie A: FS inicial e m\'inimo $\times$ $\alpha$; linhas: Tabela~7; $\times$: Fig.~9; quadrados: NeoPZ.}
+\label{fig:A}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figuras/A_fs_tempo.png}
+\caption{S\'erie A: FS($t$) at\'e 240~h (compare com a Fig.~4 do artigo).}\label{fig:Atempo}
+\end{figure}
+
+Nas chuvas fracas e moderadas o FS m\'inimo fica sobre a Fig.~9 (diferen\c{c}as at\'e 0,1, maiores no $f_{100}$, onde o
+ar ativo reduz o FS); nas chuvas fortes aparece o patamar $\approx1$ do modelo acoplado. A diminui\c{c}\~ao do FS com
+$\alpha$ \'e reproduzida: com 36~mm/h no $f_{50}$ o talude a $63{,}4^\circ$ rompe (0,74 contra 0,76; o transiente
+perde o equil\'ibrio em $t=8$~h).
+
+\subsection{S\'eries C e D: len\c{c}ol fre\'atico e altura}
+
+\begin{table}[htbp]
+\centering
+\caption{S\'eries C e D: FS m\'inimo, NeoPZ (modelo completo) / Figs.~8 e 10.}\label{tab:CD}
+\begin{tabular}{lccccc}
+\toprule
+S\'erie C, $H_w$ & 2,5~m & 5~m & 7,5~m & 10~m & 15~m\\
+\midrule
+9 mm/h & 1,38 / 1,43 & 1,74 / 1,79 & 2,01 / 2,00 & 2,17 / 2,13 & 2,31 / 2,20\\
+36 mm/h & 1,00 / 0,85 & 1,00 / 1,04 & 1,03 / 1,19 & 1,08 / 1,26 & 1,14 / 1,29\\
+80 mm/h & 1,00 / 0,81 & 1,00 / 0,82 & 1,01 / 1,05 & 1,04 / 1,15 & 1,09 / 1,16\\
+\midrule
+S\'erie D, $H_s$ & 5~m & 10~m & 20~m & 40~m & \\
+\midrule
+9 mm/h & 2,38 / 2,48 & 1,74 / 1,79 & 1,32 / 1,37 & 1,07 / 1,08 & \\
+36 mm/h & 1,33 / 1,20 & 1,00 / 1,04 & 0,86 / 0,97 & 1,00 / 0,90 & \\
+80 mm/h & 1,33 / 1,19 & 1,00 / 0,82 & 0,99 / 0,88 & 0,99 / 0,83 & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.49\textwidth]{figuras/C_fs_hw.png}\hfill
+\includegraphics[width=0.49\textwidth]{figuras/D_fs_hs.png}
+\caption{S\'eries C (esquerda, Fig.~8) e D (direita, Fig.~10): FS inicial e m\'inimo.}\label{fig:CD}
+\end{figure}
+
+Com 9~mm/h as S\'eries C e D reproduzem as Figs.~8 e 10 (diferen\c{c}as $\le0{,}11$). Nas chuvas de 36 e 80~mm/h o
+FS do modelo acoplado volta ao patamar $\approx1$; os casos com $H_s=5$~m ficam acima do artigo (1,33 contra 1,20)
+e o de 20~m com 36~mm/h abaixo (0,86 contra 0,97).
+
+\subsection{Anisotropia da permeabilidade}
+
+Solo $f_{50,-5}$, $\alpha=45^\circ$, $H_s=10$~m, $H_w=5$~m, 36~mm/h ($=k_s$) durante 24~h, modelo completo; o caso
+isotr\'opico tem FS m\'inimo 1,005 (Tabelas~\ref{tab:aniso} e \ref{tab:rot}, Figs.~\ref{fig:aniso} e \ref{fig:rot}).
+
+\begin{table}[htbp]
+\centering
+\caption{Tensor diagonal: FS m\'inimo e volume infiltrado em 24~h.}\label{tab:aniso}
+\begin{tabular}{cccccc}
+\toprule
+$k_x$ (m/s) & $k_y$ (m/s) & $k_x/k_y$ & FS m\'in SRM & FS m\'in GI & infiltra\c{c}\~ao (m$^3$/m)\\
+\midrule
+$10^{-5}$ & $10^{-5}$ & 1 & 1,005 & 1,01 & 38,4\\
+$3\cdot10^{-5}$ & $10^{-5}$ & 3 & 1,035 & 1,10 & 40,2\\
+$10^{-4}$ & $10^{-5}$ & 10 & 1,078 & 1,25 & 42,7\\
+$10^{-5}$ & $10^{-6}$ & 10 & 1,259 & 1,75 & 16,0\\
+$10^{-6}$ & $10^{-5}$ & 0,1 & 1,002 & 1,01 & 35,5\\
+$10^{-5}$ & $10^{-4}$ & 0,1 & 1,195 & 1,56 & 53,9\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Tensor girado: $k_1=10^{-4}$~m/s na dire\c{c}\~ao $\theta$, $k_2=10^{-5}$~m/s normal a ela. A face desce a
+$-45^\circ$: $\theta=135^\circ$ \'e a dire\c{c}\~ao da face.}\label{tab:rot}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccccccccc}
+\toprule
+$\theta$ ($^\circ$) & 0 & 15 & 30 & 45 & 60 & 75 & 90 & 105 & 120 & 135 & 150 & 165\\
+\midrule
+FS m\'in SRM & 1,08 & 1,19 & 1,33 & 1,33 & 1,28 & 1,24 & 1,20 & 1,16 & 1,15 & 1,18 & 1,20 & 1,11\\
+FS m\'in GI & 1,24 & 1,64 & 2,21 & 2,16 & 1,95 & 1,73 & 1,55 & 1,42 & 1,37 & 1,49 & 1,60 & 1,36\\
+Infiltra\c{c}\~ao (m$^3$/m) & 43,0 & 48,1 & 52,9 & 53,8 & 53,7 & 53,7 & 53,9 & 54,8 & 56,3 & 57,9 & 57,3 & 50,0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figuras/anisotropia_fs.png}
+\caption{Tensor diagonal: FS($t$) por redu\c{c}\~ao de resist\^encia e por aumento da gravidade, e fra\c{c}\~ao da chuva
+que infiltra.}\label{fig:aniso}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figuras/rotacao_fs.png}
+\caption{Tensor girado de $15^\circ$ em $15^\circ$: FS($t$), FS m\'inimo $\times$ $\theta$ e infiltra\c{c}\~ao.}
+\label{fig:rot}
+\end{figure}
+
+\begin{itemize}
+\item Com $k_y<k_s$ a chuva infiltra menos (escoa na superf\'icie) e o FS sobe (1,26); com $k_x>k_y$ a \'agua se
+espalha lateralmente e drena pela face.
+\item Com $k_y>k_x$ infiltra mais \'agua (53,9 m$^3$/m), mas o FS tamb\'em sobe (1,20): a frente desce r\'apido e
+drena, sem saturar a zona rasa.
+\item Girando o tensor, o pior caso \'e $\theta=0$ (estratifica\c{c}\~ao horizontal) e o melhor $\theta\approx30$--$45^\circ$
+(dire\c{c}\~ao mais perme\'avel subindo para dentro do maci\c{c}o, contr\'aria \`a face): a \'agua \'e conduzida para longe
+da face. Todos os casos anisotr\'opicos ficam acima do isotr\'opico com o mesmo $k_{\min}=k_s$.
+\end{itemize}
+
+\subsection{P\'os-processamento}
+
+Para cada caso, o script \texttt{animacao.py} (ou \texttt{mma/animacao.wl} no Mathematica) gera o FS em escala
+$\log t$ (Fig.~\ref{fig:fstempo}; $t=0$ desenhado em 0,01~h, linha vertical no instante de ruptura do transiente) e
+uma anima\c{c}\~ao das isolinhas de $p_w$ (preenchimento a cada 10~kPa, isolinhas rotuladas a cada 50~kPa, $p_w=0$
+em magenta) ao lado do gr\'afico do FS, com o marcador do instante interpolado linearmente em $\log t$.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.48\textwidth]{figuras/fs_tempo_f50_I36.png}\hfill
+\includegraphics[width=0.50\textwidth]{figuras/quadro_animacao_f50_I90.png}
+\caption{Esquerda: FS($t$) em escala log, modelo completo, $f_{50,-5}$, 36~mm/h (SRM e GI). Direita: quadro da
+anima\c{c}\~ao (desacoplado, 90~mm/h, $t=22$~h).}\label{fig:fstempo}
+\end{figure}
+
+%======================================================================
+\section{Contraexemplos \`as conclus\~oes de Rahardjo et al.\ (2007)}\label{sec:contraexemplos}
+%======================================================================
+
+As conclus\~oes do artigo foram obtidas com percola\c{c}\~ao desacoplada, ar passivo, solo isotr\'opico, $\chi=1$,
+suc\c{c}\~ao inicial limitada a 75~kPa e equil\'ibrio-limite com superf\'icies circulares. O modelo desta nota permite
+relaxar cada uma dessas hip\'oteses. Os itens abaixo s\~ao hip\'oteses de investiga\c{c}\~ao que podem contradizer
+(ou restringir) as conclus\~oes do artigo; para cada um indicam-se a evid\^encia j\'a obtida e o teste proposto. A
+Se\c{c}\~ao~\ref{sec:discussao} discute os resultados: o crit\'erio de ruptura, os argumentos levantados sobre cada item
+e os c\'alculos m\'inimos feitos para verific\'a-los.
+
+\subsection{A1. O patamar de FS m\'inimo (``intensidade-limite'') depende da dilat\^ancia}
+
+\textbf{Conclus\~ao do artigo:} existe uma intensidade $I_{r(\mathrm{thr})}$ acima da qual o FS m\'inimo n\~ao diminui,
+com patamar inferior 0,81--0,82 (Eq.~6, Fig.~7).
+
+\textbf{Evid\^encia:} desacoplado, o NeoPZ reproduz o patamar (0,84--0,85); acoplado, o patamar sobe para
+$\approx1{,}00$ e o transiente nunca perde o equil\'ibrio (Tabela~\ref{tab:B}). O mecanismo proposto \'e a suc\c{c}\~ao
+gerada pela dilat\^ancia pl\'astica ($\psi=\phi'$) na percola\c{c}\~ao acoplada.
+
+\textbf{Teste:} repetir a S\'erie B acoplada com $\psi=0$, $\phi'/2$ e $\phi'$. Se o patamar descer de 1,00 a 0,82
+quando $\psi\to0$, a ``intensidade-limite com FS $<1$'' depende de uma hip\'otese constitutiva n\~ao discutida no
+artigo, e a an\'alise desacoplada \'e conservadora apenas para solos contrativos. \emph{Requer} um Mohr--Coulomb
+n\~ao associativo (o retorno anal\'itico atual exige $\psi=\phi'$; alternativa: \texttt{TPZPlasticStepPV}).
+
+\textbf{Resultado} (modelo completo: acoplado, ar ativo; $f_{50,-5}$, $\alpha=45^\circ$, $H_w=5$~m, 24~h de chuva;
+Mohr--Coulomb n\~ao associativo do execut\'avel \texttt{SlopeRainfallPV}, com $\psi$ s\'o no transiente e o FS
+calculado com $\psi=\phi'$, de modo que as diferen\c{c}as v\^em apenas dos campos de $p_w$ e $p_a$;
+Tabela~\ref{tab:A1}, Fig.~\ref{fig:A1}):
+
+\begin{table}[h!]
+\centering\small
+\caption{A1: FS m\'inimo (SRM) do modelo completo com $\psi$ no transiente; a \'ultima linha \'e a variante (iii)
+da Tabela~\ref{tab:B}. $^\dagger$Transiente sem equil\'ibrio a partir de 15,5, 12,5, 12 e 11,75~h.}\label{tab:A1}
+\begin{tabular}{lccccc}
+\toprule
+$I_r$ (mm/h) & 18 & 36 & 54 & 90 & 180\\
+\midrule
+$\psi=0$ & 1,311 & \textbf{0,962}$^\dagger$ & \textbf{0,963}$^\dagger$ & \textbf{0,960}$^\dagger$ &
+\textbf{0,958}$^\dagger$\\
+$\psi=13^\circ$ ($\phi'/2$) & 1,319 & 1,005 & 1,004 & 1,005 & 1,008\\
+$\psi=26^\circ$ ($\phi'$) & 1,319 & 1,003 & 1,000 & 1,002 & 1,002\\
+\midrule
+(iii) desacoplado, $p_a=0$ & 1,61 & 1,18 & 0,97 & 0,85 & 0,84\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item Sem dilat\^ancia o modelo acoplado rompe: com $\psi=0$ e $I_r\ge36$~mm/h o transiente perde o equil\'ibrio
+entre 11,75 e 15,5~h e o FS m\'inimo desce a 0,96 nas quatro intensidades. Nesses instantes o FS do pr\'oprio caso com
+$\psi=0$ (SRM com $\psi=\phi'$) ainda \'e 1,05--1,06 e s\'o cruza 1 entre 15,7 e 19~h (interpola\c{c}\~ao linear; o
+FS \'e calculado a cada 3~h): com $\psi=0$ o colapso vem antes,
+como se espera do escoamento n\~ao associativo (ou o Newton n\~ao associativo perde a converg\^encia perto do colapso;
+nos dois casos, ruptura iminente). Depois da perda de equil\'ibrio o transiente segue com a resist\^encia aumentada;
+os 0,96 s\~ao o FS dos campos de press\~ao desse transiente.
+\item Com $\psi=\phi'/2$ ou $\psi=\phi'$ e $I_r\ge36$~mm/h o FS aproxima-se de 1 e para em 1,000--1,008, e o
+transiente nunca perde o equil\'ibrio: metade da dilat\^ancia associativa basta para o patamar FS $\approx1$ do modelo
+acoplado. A hip\'otese do item confirma-se no sinal: a ``intensidade-limite com FS $<1$'' s\'o aparece no modelo
+acoplado com $\psi=0$; com $\psi\ge\phi'/2$ ela n\~ao existe (valores intermedi\'arios de $\psi$ n\~ao foram testados).
+\item Mas o patamar com $\psi=0$ (0,96) fica acima do 0,84--0,85 do modelo desacoplado e da Eq.~6 (0,82): a
+dilat\^ancia explica por que o modelo acoplado n\~ao rompe, n\~ao a diferen\c{c}a toda para o artigo. O restante at\'e
+o modelo desacoplado vem do acoplamento e da fase de ar, que este teste n\~ao separa; os 0,02--0,03 entre o
+desacoplado e a Eq.~6 j\'a existem sem acoplamento nem ar.
+\item Abaixo da intensidade-limite $\psi$ quase n\~ao importa: com 18~mm/h o FS m\'inimo \'e 1,311 com $\psi=0$ e
+1,319 com $\psi=\phi'/2$ e $\phi'$. A dilat\^ancia s\'o age perto da ruptura, quando h\'a escoamento pl\'astico.
+\end{itemize}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.62\textwidth]{figuras/contra_A1_dilatancia.png}
+\caption{A1: FS m\'inimo $\times$ $I_r$ do modelo completo (acoplado, ar ativo) com $\psi=0$, $\phi'/2$ e $\phi'$ no
+transiente; linha cheia: Eq.~6 do artigo.}\label{fig:A1}
+\end{figure}
+
+\subsection{A2. ``Taludes pouco perme\'aveis s\~ao seguros em chuvas curtas''}
+
+\textbf{Conclus\~ao do artigo:} solos com $k_s\le10^{-6}$~m/s n\~ao rompem em chuvas de at\'e 24~h, qualquer que seja a
+intensidade (categoria IV, sem eleva\c{c}\~ao do NA).
+
+\textbf{Evid\^encia:} com ar ativo o FS m\'inimo do $f_{100}$ cai de 1,50 (desacoplado, $p_a=0$) para 1,28 com 18~mm/h e
+de 1,48 para 1,28 com 36~mm/h (Tabela~\ref{tab:B}), ficando abaixo da Eq.~6 (1,45); o ar aprisionado chega a
+50~kPa e torna $p_w$ positiva sob a frente (Fig.~\ref{fig:campos}). Na S\'erie A, com ar ativo, o $f_{100}$ com
+80~mm/h chega a 1,01 em $\alpha=63{,}4^\circ$.
+
+\textbf{Teste:} $f_{100}$ com $\alpha=63{,}4^\circ$ e $H_s=10$~m e com $\alpha=45^\circ$ e $H_s=20$~m, chuvas de 9 a
+80~mm/h, com e sem ar ativo, e
+$k_{ra}^{\min}$ variando de $10^{-6}$ a $10^{-2}$ (a sa\'ida do ar controla a pressuriza\c{c}\~ao). Um FS $<1$ apenas
+com ar ativo seria um contraexemplo direto. N\~ao requer c\'odigo novo.
+
+\textbf{Resultado} ($f_{100,-6}$, chuva de 24~h e 48~h simuladas; Tabela~\ref{tab:A2}, Figs.~\ref{fig:A2},
+\ref{fig:A2campos} e \ref{fig:A2kra}). Tr\^es grupos: G1, com $\alpha=63{,}4^\circ$ e $H_s=10$~m, nos tr\^es modelos
+(acoplado com ar ativo, acoplado com ar passivo e o do artigo, desacoplado com $p_a=0$); G2, com $\alpha=45^\circ$ e
+$H_s=20$~m, com ar ativo e no modelo do artigo; G3, o G1 com 36~mm/h e ar ativo, variando $k_{ra}^{\min}$. Em nenhum
+caso o transiente perdeu o equil\'ibrio.
+
+\begin{table}[h!]
+\centering\small
+\caption{A2: FS m\'inimo (SRM) do $f_{100,-6}$ com chuva de 24~h e volume infiltrado em 24~h. Entre par\^enteses, o
+instante do m\'inimo quando posterior ao fim da chuva; $^*$m\'inimo no \'ultimo instante calculado (48~h): o FS ainda
+ca\'ia.}\label{tab:A2}
+\begin{tabular}{llcccc}
+\toprule
+ & $I_r$ (mm/h) & 9 & 18 & 36 & 80\\
+\midrule
+G1 & desacoplado, $p_a=0$ (artigo) & 1,38 & 1,16 & 1,10 & 1,09\\
+ & acoplado, ar passivo & 1,40 & 1,20 & 1,13 & 1,12\\
+ & acoplado, ar ativo & \textbf{1,17} & \textbf{1,03} & \textbf{1,02} & \textbf{1,01}\\
+ & infiltra\c{c}\~ao (m$^3$/m), ar ativo / passivo & 10,4 / 13,5 & 11,3 / 17,0 & 11,5 / 17,7 & 11,6 / 17,9\\
+\midrule
+G2 & desacoplado, $p_a=0$ (artigo) & 1,34$^*$ & -- & 1,26$^*$ & 1,25$^*$\\
+ & acoplado, ar ativo & 1,23 (36~h) & -- & 1,18 (30~h) & 1,17 (30~h)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item Com ar ativo o FS m\'inimo do G1 \'e 1,01--1,03 com 18 a 80~mm/h e 1,17 com 9~mm/h, contra 1,09--1,38 no modelo
+do artigo: a redu\c{c}\~ao \'e de 0,08 a 0,22 e, com $I_r\ge18$~mm/h ($5k_s$), a margem at\'e a ruptura cai para 1--3\%.
+O FS n\~ao fica abaixo de 1 em nenhum caso, de modo que o contraexemplo direto n\~ao se confirma nestas geometrias; a
+conclus\~ao do artigo s\'o se mant\'em com margem de poucos por cento no G1 com $I_r\ge18$~mm/h (com 9~mm/h e no G2 a
+margem \'e de 17 a 23\%).
+\item O mecanismo n\~ao \'e mais \'agua: com ar ativo infiltram 10,4--11,6~m$^3$/m em 24~h, contra 13,5--17,9~m$^3$/m
+com ar passivo, e a taxa de infiltra\c{c}\~ao ao fim da chuva \'e a metade. O ar aprisionado entre a frente de
+umedecimento e o NA \'e comprimido durante toda a chuva (com 36~mm/h: 19,5~kPa em 1~h, 30~kPa em 3~h e 38~kPa em
+24~h; 36--38~kPa ao fim da chuva em todos os casos com ar ativo de G1 e G2). Como a satura\c{c}\~ao depende de
+$p_a-p_w$, sob a frente
+$p_w$ sobe com $p_a$ sem que a \'agua chegue, e com $\chi=1$ \'e $p_w$ que reduz a resist\^encia: a linha $p_w=0$ sobe
+at\'e o p\'e do talude (Fig.~\ref{fig:A2campos}), o que n\~ao ocorre com ar passivo. Com ar ativo, menos \'agua d\'a FS
+menor: a regra do volume infiltrado (tese T2, Se\c{c}\~ao~\ref{sec:literatura}) s\'o compara casos do mesmo modelo
+(com ar ativo o FS m\'inimo ainda cai com o volume, de 1,17 com 10,4~m$^3$/m a 1,01 com 11,6~m$^3$/m), n\~ao modelos
+com e sem press\~ao de ar.
+\item Com ar ativo a intensidade quase n\~ao importa a partir de 18~mm/h porque a superf\'icie alaga cedo (mais de 80
+dos 96 v\'ertices em 0,75~h com 80~mm/h, em 1,5~h com 36~mm/h e em 4~h com 18~mm/h; toda a superf\'icie em 1,5, 4,5 e
+13,25~h) e, alagada, a condi\c{c}\~ao de contorno n\~ao depende mais de $I_r$. Com 9~mm/h ($2{,}5k_s$) a superf\'icie
+s\'o alaga em parte ao longo da chuva (83 de 96 v\'ertices \`as 24~h com ar ativo, 41 com ar passivo).
+\item No G2 a redu\c{c}\~ao \'e de 0,08 a 0,11: igual \`a do G1 com 36 e 80~mm/h (0,08) e menor s\'o com 9~mm/h (0,11
+contra 0,22). O FS m\'inimo com ar ativo ocorre depois da chuva (30--36~h) e o do modelo do artigo ainda n\~ao foi
+atingido \`as 48~h.
+\item G3: com $k_{ra}^{\min}=10^{-6}$ a $10^{-3}$ o FS m\'inimo (1,013--1,015) e a press\~ao do ar (37--38~kPa) n\~ao
+mudam; s\'o com $10^{-2}$ o ar escapa pela superf\'icie alagada ($p_a=28$~kPa) e o FS sobe para 1,05. A sa\'ida do ar
+s\'o controla a pressuriza\c{c}\~ao a partir de $k_{ra}^{\min}\approx10^{-2}$.
+\end{itemize}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{figuras/fase_ar_G1_fs_tempo.png}\\
+\includegraphics[width=\textwidth]{figuras/fase_ar_fsmin.png}
+\caption{A2: FS($t$) do G1 nos tr\^es modelos (acima) e FS m\'inimo, press\~ao m\'axima do ar e volume infiltrado em
+24~h em fun\c{c}\~ao de $I_r$ no G1 e no G2 (abaixo; marcadores: Figs.~9 e 10 do artigo).}\label{fig:A2}
+\end{figure}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.9\textwidth]{figuras/fase_ar_campos.png}
+\caption{A2: $p_w$ nos tr\^es modelos e $p_a$ no modelo com ar ativo ao fim da chuva de 36~mm/h (G1, $t=24$~h);
+linha magenta: $p_w=0$.}\label{fig:A2campos}
+\end{figure}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{figuras/fase_ar_G3_kramin.png}
+\caption{A2, G3: FS m\'inimo, press\~ao m\'axima do ar e FS($t$) em fun\c{c}\~ao de $k_{ra}^{\min}$ (G1, 36~mm/h, ar
+ativo).}\label{fig:A2kra}
+\end{figure}
+
+\subsection{A3. ``O controle \'e $k_s$'': com anisotropia $k_s$ n\~ao \'e um n\'umero}
+
+\textbf{Conclus\~ao do artigo:} $I_{r(\mathrm{ini})}$ e $I_{r(\mathrm{thr})}$ s\~ao dados em m\'ultiplos de $k_s$
+($0{,}03$--$0{,}78k_s$ e $0{,}39$--$3k_s$, Fig.~7).
+
+\textbf{Evid\^encia:} mesmo solo, mesma chuva e o mesmo $k_{\min}$, s\'o girando o tensor: FS m\'inimo de 1,08 a 1,33
+(Tabela~\ref{tab:rot}); com $k_x/k_y=10$, FS de 1,08 ou 1,26 conforme qual componente vale $k_s$.
+
+\textbf{Teste:} curvas FS m\'inimo $\times$ $I_r$ (S\'erie B) para $k_1/k_2=10$ e $\theta=0$, $45^\circ$ e $135^\circ$,
+verificando se a sigmoide se desloca com $k_y$, com a condutividade normal \`a superf\'icie, com a condutividade ao
+longo da face ou com $\sqrt{k_1k_2}$. N\~ao requer c\'odigo novo ($\approx20$ casos).
+
+\textbf{Resultado} (modelo do artigo: desacoplado, $p_a=0$; $f_{50}$, $\alpha=45^\circ$, $k_1=10^{-4}$ e
+$k_2=10^{-5}$~m/s; a face desce a $-45^\circ$, logo $\theta=135^\circ$ \'e a dire\c{c}\~ao da face):
+
+\begin{table}[h!]
+\centering\small
+\caption{A3: FS m\'inimo (SRM) com o tensor girado; todos os casos foram recalculados depois das tr\^es corre\c{c}\~oes
+do avan\c{c}o no tempo. $^*$Na primeira rodada, antes da corre\c{c}\~ao da busca linear
+(Se\c{c}\~ao~\ref{sec:patamar}), a percola\c{c}\~ao parava \`as 13--24~h.}\label{tab:A3}
+\begin{tabular}{lccccccc}
+\toprule
+$I_r$ (mm/h) & 9 & 18 & 36 & 54 & 90 & 180 & 360$^*$\\
+\midrule
+isotr\'opico $10^{-5}$ & 1,85 & 1,61 & 1,18 & 0,97 & 0,85 & 0,84 & --\\
+$\theta=0^\circ$ & 1,79 & 1,59 & 1,24 & 1,08 & 1,05 & 1,05 & 1,05\\
+$\theta=45^\circ$ & 1,86 & 1,63 & 1,34 & 1,19 & 0,92 & 0,87 & 0,87\\
+$\theta=135^\circ$ & 1,94 & 1,69 & 1,22 & 0,96 & \textbf{0,65} & \textbf{0,63} & \textbf{0,63}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+O patamar inferior da Eq.~6 n\~ao \'e uma propriedade do solo: com o mesmo $k$ m\'edio ele vai de 0,63 a 1,05 apenas
+pela orienta\c{c}\~ao do tensor (Fig.~\ref{fig:A3}). Com a dire\c{c}\~ao mais perme\'avel paralela \`a face a \'agua
+infiltrada pela crista escoa paralela \`a face e o FS fica 0,2 abaixo do isotr\'opico; com estratifica\c{c}\~ao
+horizontal fica 0,2 acima. Nas chuvas fracas ($I_r\le18$~mm/h) a ordem se inverte: $\theta=135^\circ$ \'e o mais
+est\'avel e $\theta=0$ fica 0,02--0,06 abaixo do isotr\'opico. As orienta\c{c}\~oes inclinadas ($\theta=45^\circ$ e
+$135^\circ$, condutividade vertical $5{,}5\times10^{-5}$~m/s) drenam a \'agua da zona rasa; a estratifica\c{c}\~ao
+horizontal, com a condutividade vertical do isotr\'opico, n\~ao. No modelo acoplado com 36~mm/h
+(Tabela~\ref{tab:rot}, c\'alculos anteriores \`as corre\c{c}\~oes do avan\c{c}o no tempo) o pior caso era $\theta=0$
+(1,08 contra 1,18 com $\theta=135^\circ$); no desacoplado, com a mesma chuva, $\theta=135^\circ$ e $\theta=0$ quase
+empatam (1,22 e 1,24), e a diferen\c{c}a grande s\'o aparece no patamar das chuvas fortes ($I_r\ge90$~mm/h), que n\~ao
+foi calculado no modelo acoplado com o tensor girado.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.62\textwidth]{figuras/contra_A3_anisotropia.png}
+\caption{A3: FS m\'inimo $\times$ $I_r$ com o tensor de permeabilidades girado.}\label{fig:A3}
+\end{figure}
+
+\subsection{A4. ``O len\c{c}ol fre\'atico inicial \'e secund\'ario'': efeito do limite de suc\c{c}\~ao}
+
+\textbf{Conclus\~ao do artigo:} $H_w$ s\'o define o FS inicial; o pr\'oprio artigo nota que o FS inicial deixa de
+crescer acima de $H_w=7{,}5$~m por causa do limite de $-75$~kPa (Fig.~8).
+
+\textbf{Teste:} geometria da S\'erie C ($H_w=2{,}5$ a 15~m) com o solo $f_{50}$, chuvas de 9 e 36~mm/h e o modelo do
+artigo (desacoplado, $p_a=0$), com suc\c{c}\~ao inicial limitada a 75, 150 e 300~kPa; o limite de 300~kPa n\~ao \'e
+atingido (suc\c{c}\~ao inicial m\'axima de 111 a 233~kPa) e equivale a n\~ao limitar. Se a queda de FS (FS inicial
+$-$ FS m\'inimo) passar a depender fortemente de $H_w$, o car\'ater ``secund\'ario'' do NA \'e artefato do limite. O
+limite \'e o par\^ametro \texttt{smax} (kPa) do programa.
+
+\textbf{Resultado} (Tabela~\ref{tab:A4}, Fig.~\ref{fig:A4}): o limite de 75~kPa pesa sobretudo com NA profundo
+($H_w\ge7{,}5$~m). Com $H_w=15$~m o FS inicial chega a $+51\%$ (de 2,40 a 3,63), mas o FS m\'inimo ganha menos
+($+23\%$ com 36~mm/h, de 1,54 a 1,90; $+31\%$ com 9~mm/h), porque, para o mesmo $H_w$, a queda causada pela chuva
+cresce com o limite da suc\c{c}\~ao inicial (com 36~mm/h: 0,86 com 75~kPa, 1,63 com 150~kPa e 1,73 com 300~kPa). O
+efeito \'e monot\^onico: em todos os casos um limite maior d\'a FS m\'inimo maior ou igual. Com uma lei $\chi(s)$ que
+satura (por exemplo $\chi=S_w$; Se\c{c}\~ao~\ref{sec:literatura}, T4) boa parte do ganho de FS inicial deve
+desaparecer; isso n\~ao foi simulado aqui. No talude A de Zhang et al.\ (Tabela~\ref{tab:zhang}), $\chi=S_w$ d\'a FS
+1,09, contra 1,92 com $\chi=1$ sem limite e 1,66 com o limite de 75~kPa.
+
+\begin{table}[h!]
+\centering\small
+\caption{A4: FS inicial e m\'inimo com $s_{\max}=75/150/300$~kPa ($f_{50}$, $\alpha=45^\circ$).}\label{tab:A4}
+\begin{tabular}{lccccc}
+\toprule
+$H_w$ (m) & 2,5 & 5 & 7,5 & 10 & 15\\
+\midrule
+FS inicial & 1,80/1,83/1,83 & 2,12/2,20/2,20 & 2,35/2,56/2,56 & 2,40/2,91/2,92 & 2,40/3,45/3,63\\
+FS m\'in., 9~mm/h & 1,47/1,49/1,49 & 1,86/1,91/1,91 & 2,08/2,23/2,23 & 2,23/2,51/2,53 & 2,35/2,92/3,07\\
+FS m\'in., 36~mm/h & 0,95/0,98/0,98 & 1,17/1,22/1,22 & 1,39/1,49/1,49 & 1,49/1,64/1,64 & 1,54/1,83/1,90\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{figuras/contra_A4_succao.png}
+\caption{A4: FS inicial e m\'inimo e queda do FS em fun\c{c}\~ao de $H_w$ para tr\^es limites de suc\c{c}\~ao.}\label{fig:A4}
+\end{figure}
+
+\subsection{A5. ``O FS m\'inimo \'e linear em $\alpha$ com inclina\c{c}\~ao quase constante''}
+
+\textbf{Conclus\~ao do artigo:} $F_{s(\min)}=E+F\alpha$, com $F$ ``quase constante'' segundo o artigo ($-0{,}025$ nas
+chuvas de 3,6 e 9~mm/h e de $-0{,}013$ a $-0{,}027$ nas demais linhas da Tabela~7).
+
+\textbf{Evid\^encia:} a Tabela~7 n\~ao reproduz a Fig.~9 em algumas linhas; com quatro \^angulos a linearidade n\~ao
+\'e test\'avel. No NeoPZ a inclina\c{c}\~ao muda nas chuvas fortes por causa do patamar $\approx1$.
+
+\textbf{Teste:} $\alpha$ de $20^\circ$ a $70^\circ$ a cada $5^\circ$ para os nove pares solo--chuva, observando
+tamb\'em a profundidade do mecanismo (zona pl\'astica rasa $\times$ profunda). N\~ao requer c\'odigo novo.
+
+\textbf{Resultado} (modelo do artigo; Fig.~\ref{fig:A5}): o FS m\'inimo cai de forma monot\^onica com $\alpha$ nos
+tr\^es pares rodados ($f_{10}$ com 80~mm/h: 1,67 a $20^\circ$ $\to$ 0,89 a $70^\circ$; $f_{50}$ com 36~mm/h: 1,63
+$\to$ 0,89; $f_{100}$ com 9~mm/h: 2,43 $\to$ 1,30), numa faixa (0,74 a 1,13 entre $20^\circ$ e $70^\circ$)
+compar\'avel \`a separa\c{c}\~ao entre os tr\^es pares num mesmo \^angulo (0,41 a 0,79) e maior que a separa\c{c}\~ao
+entre solos sob a mesma chuva na S\'erie~B (0,24 a 0,40 a $45^\circ$, de 9 a 36~mm/h): a geometria n\~ao \'e
+``secund\'aria'' para o FS m\'inimo. A queda n\~ao \'e linear: em m\'odulo, a inclina\c{c}\~ao local cai de 0,024--0,039
+por grau entre $20^\circ$ e $25^\circ$ para 0,011--0,013 entre $65^\circ$ e $70^\circ$ (a Tabela~7 do artigo usa uma
+reta por par, com $F=-0{,}027$, $-0{,}018$ e $-0{,}025$ nos tr\^es pares rodados). A queda causada pela chuva (FS
+inicial $-$ FS m\'inimo) diminui com $\alpha$ nos solos perme\'aveis (1,13--1,16 a $20^\circ$ $\to$ 0,76--0,77 a
+$70^\circ$) e varia pouco, sem tend\^encia monot\^onica, no $f_{100}$ (0,36--0,43); no $f_{100}$ com
+$\alpha\le30^\circ$ o FS ainda ca\'ia \`as 48~h simuladas, e ali o m\'inimo \'e o do \'ultimo instante calculado.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{figuras/contra_A5_angulo.png}
+\caption{A5: FS inicial e m\'inimo (esquerda) e inclina\c{c}\~ao local $\mathrm{d}FS/\mathrm{d}\alpha$ (direita) em
+fun\c{c}\~ao de $\alpha$. Quadrados e c\'irculos: NeoPZ; $\times$ tracejado: Fig.~9 do artigo; pontilhado colorido e
+linha cheia preta: retas da Tabela~7 do artigo; \`a direita, a linha cinza pontilhada marca $F=-0{,}025$.}\label{fig:A5}
+\end{figure}
+
+\subsection{A6. Intensidade ou volume?}
+
+\textbf{Conclus\~ao do artigo:} $I_r=1k_s$ n\~ao produz necessariamente o menor FS; o volume $V_r$ \'e citado, mas
+todas as chuvas t\^em 24~h.
+
+\textbf{Teste:} chuvas com o mesmo volume e dura\c{c}\~oes de 3, 6, 12, 24 e 72~h. Se o FS m\'inimo depender s\'o do volume
+para solos de alto $k_s$ e s\'o da intensidade para solos de baixo $k_s$, a conclus\~ao precisa ser reformulada. N\~ao
+requer c\'odigo novo (par\^ametro \texttt{train}).
+
+\textbf{Resultado} (864~mm em 3, 6, 12, 24 e 72~h; Tabela~\ref{tab:A6}, Fig.~\ref{fig:A6}): a dura\c{c}\~ao cr\'itica
+de um volume $V$ \'e compat\'ivel com
+\begin{equation}
+t^*\approx V/k_s\qquad(I_r\approx k_s),\label{eq:tcrit}
+\end{equation}
+isto \'e, 2,4~h no $f_{10}$ (abaixo da faixa testada: o menor FS ocorre na mais curta, 3~h), 24~h no $f_{50}$ (onde
+ocorre o menor FS) e 240~h no $f_{100}$ (acima da faixa testada: o menor FS ocorre na mais longa, 72~h). Nem ``chuva
+curta e intensa'' nem ``chuva longa'' \'e o pior caso em geral: com volume fixo, o pior caso \'e a chuva com $I_r$ mais
+pr\'oximo de $k_s$ ($I_r/k_s=0{,}8$, 1 e 3,3 nos m\'inimos). No $f_{50}$ a infiltra\c{c}\~ao vai de 22~m$^3$/m (3~h) a
+58~m$^3$/m (72~h); no $f_{10}$ tudo infiltra. As dura\c{c}\~oes acrescentadas na discuss\~ao (Se\c{c}\~ao~\ref{sec:discussao};
+$f_{10}$ com 0,75~h, $f_{100}$ com 240 e 480~h) mostram que os m\'inimos do $f_{10}$ e do $f_{100}$ ficavam fora da faixa
+testada: o $f_{10}$ volta a subir com 0,75~h (1,53) e o $f_{100}$ chega a 0,85 com 240~h (1,00 com 480~h).
+
+\begin{table}[h!]
+\centering\small
+\caption{A6: FS m\'inimo com o mesmo volume (864~mm) em dura\c{c}\~oes diferentes. O FS tem resolu\c{c}\~ao de cerca
+de 0,01: o mesmo caso ($f_{50}$, 36~mm/h, 24~h) d\'a 1,173 aqui e 1,176 na S\'erie~B (Tabela~\ref{tab:B}).}\label{tab:A6}
+\begin{tabular}{lccccc}
+\toprule
+dura\c{c}\~ao (h) & 3 & 6 & 12 & 24 & 72\\
+$I_r$ (mm/h) & 288 & 144 & 72 & 36 & 12\\
+\midrule
+$f_{10}$ ($k_s=360$~mm/h) & \textbf{1,31} & 1,38 & 1,47 & 1,57 & 1,78\\
+$f_{50}$ ($k_s=36$~mm/h) & 1,58 & 1,37 & 1,21 & \textbf{1,17} & 1,25\\
+$f_{100}$ ($k_s=3{,}6$~mm/h) & 1,93 & 1,84 & 1,70 & 1,48 & \textbf{1,16}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{figuras/contra_A6_volume.png}
+\caption{A6: FS m\'inimo e volume infiltrado em fun\c{c}\~ao da dura\c{c}\~ao (pontilhado vertical: $t^*=V/k_s$) e FS
+m\'inimo em fun\c{c}\~ao de $I_r/k_s$, com o mesmo volume de chuva; inclui as dura\c{c}\~oes acrescentadas na
+Se\c{c}\~ao~\ref{sec:discussao} (estrela: $f_{10}$ com 3~h e passo de tempo de 0,0625~h).}\label{fig:A6}
+\end{figure}
+
+%======================================================================
+\section{Novas dire\c{c}\~oes}\label{sec:direcoes}
+%======================================================================
+
+\subsection{B1. Defini\c{c}\~ao do fator de seguran\c{c}a com suc\c{c}\~ao}
+
+O FS por aumento da gravidade \'e 5,7 contra 2,1 do SRM no estado inicial e varia muito mais com a orienta\c{c}\~ao do
+tensor (1,24--2,21 contra 1,08--1,33). Proposta: comparar SRM, GI e Bishop simplificado nos mesmos campos de press\~ao
+e verificar se o SRM detecta rupturas rasas na frente de umedecimento (transla\c{c}\~ao) que a superf\'icie circular de
+Bishop n\~ao representa.
+
+\subsection{B2. Par\^ametro de Bishop}
+
+O artigo usa $\phi^b=\phi'$ ($\chi=1$). Com $\chi=S_w$ (j\'a dispon\'ivel no material) ou $\phi^b<\phi'$, a perda de
+suc\c{c}\~ao pesa menos e o mecanismo atribu\'ido aos solos pouco perme\'aveis enfraquece; a tangente com
+$\chi_w=S_w-\Gamma p_c$ (Se\c{c}\~ao 13.4) torna o acoplamento n\~ao sim\'etrico.
+
+\subsection{B3. Chuva antecedente e padr\~ao temporal}
+
+Duas chuvas separadas por intervalos secos e padr\~oes adiantado, atrasado e uniforme com o mesmo total. O artigo
+afirma qualitativamente que a chuva antecedente importa para baixo $k_s$; no $f_{100}$ o m\'inimo j\'a ocorre depois
+do fim da chuva ($t=27$~h). \emph{Requer} intensidade vari\'avel no tempo.
+
+\subsection{B4. Tratamento da superf\'icie}
+
+O artigo imp\~oe $q=I_r$; aqui a condi\c{c}\~ao \'e unilateral (escoamento superficial quando $p_w$ atinge 0). Rodar as
+duas condi\c{c}\~oes isola quanto do patamar e da intensidade-limite vem do tratamento da superf\'icie.
+
+\subsection{B5. F\'isica prevista na formula\c{c}\~ao e ainda n\~ao usada}
+
+\begin{itemize}
+\item histerese da curva de reten\c{c}\~ao (secagem $\times$ umedecimento), que deve afetar a recupera\c{c}\~ao depois da
+chuva;
+\item porosidade vari\'avel (Se\c{c}\~ao 9) e reten\c{c}\~ao dependente da porosidade (Se\c{c}\~ao 11) com
+Kozeny--Carman;
+\item evapora\c{c}\~ao e transpira\c{c}\~ao como fluxo negativo (Fig.~1 do artigo);
+\item varia\c{c}\~ao espacial de $k_s$ e $c'$ (campos aleat\'orios), na linha de Ceron et al.\ (2025).
+\end{itemize}
+
+\subsection{S\'intese}
+
+\begin{itemize}
+\item A1 (dilat\^ancia): no modelo acoplado a ruptura depende de $\psi$. Com $I_r\ge36$~mm/h e $\psi=\phi'/2$ ou
+$\psi=\phi'$ o FS para em 1,00--1,01; com $\psi=0$ o transiente perde o equil\'ibrio e o FS desce a 0,96, ainda acima
+do patamar do modelo desacoplado (0,84--0,85). Abaixo da intensidade-limite $\psi$ quase n\~ao importa.
+\item A2 (fase de ar): com ar ativo o $f_{100}$ do G1 ($\alpha=63{,}4^\circ$, $H_s=10$~m) fica a 1--3\% da ruptura com
+18 a 80~mm/h (FS 1,01--1,03 contra 1,09--1,16 no modelo do artigo; no G2, a 17--23\%), com menos \'agua infiltrada;
+nenhum caso rompe.
+\item A3 (anisotropia): com o mesmo $k$ m\'edio o patamar vai de 0,63 a 1,05 s\'o pela orienta\c{c}\~ao do tensor.
+\item A4 (limite de suc\c{c}\~ao): pesa sobretudo com NA profundo e de forma monot\^onica; com $H_w=15$~m o ganho no FS
+inicial de 75 para 300~kPa ($+51\%$) chega reduzido ao FS m\'inimo ($+23$ a $+31\%$).
+\item A5 (\^angulo): o FS m\'inimo cai de forma monot\^onica, mas n\~ao linear, com $\alpha$: de $20^\circ$ a $70^\circ$
+cai 0,74--1,13, mais que a diferen\c{c}a entre os tr\^es solos sob a mesma chuva (at\'e 0,40 na variante (iii) da
+S\'erie B): a geometria n\~ao \'e secund\'aria.
+\item A6 (volume): com volume fixo o pior caso testado \'e a chuva com $I_r$ mais pr\'oximo de $k_s$, compat\'ivel com
+$t^*\approx V/k_s$.
+\item Discuss\~ao (Se\c{c}\~ao~\ref{sec:discussao}): com o crit\'erio FS $\le1$, a intensidade com que o FS chega a
+1,01 \'e $\approx48$~mm/h no modelo do artigo e 26--31~mm/h no completo; o FS m\'inimo do A2 com ar ativo cai com o
+refinamento da malha sem convergir (1,015 a 1,009); a anisotropia n\~ao muda a intensidade cr\'itica, mas $k_1$ paralelo
+\`a face antecipa a ruptura nas chuvas fortes; limitar a suc\c{c}\~ao \'e conservador; o \^angulo sozinho leva \`a ruptura;
+e o m\'inimo perto de $I_r=k_s$ do A6 \'e compat\'ivel com os tr\^es solos.
+\end{itemize}
+Das conclus\~oes do artigo, a do patamar inferior 0,81--0,82 \'e a menos robusta: ele \'e o FS do talude saturado at\'e
+a superf\'icie (Se\c{c}\~ao~\ref{sec:patamar}), muda com a anisotropia (A3) e, no modelo acoplado, com a dilat\^ancia
+(A1).
+
+\subsection{Limita\c{c}\~oes dos resultados atuais}
+
+\begin{itemize}
+\item Em tr\^es casos acoplados ($f_{100}$: S\'erie A com $\alpha=26{,}6^\circ$ e 9~mm/h; variantes (i) e (ii) da S\'erie
+B com 1,8 e 0,9~mm/h) um passo n\~ao converge nem com 5 bissec\c{c}\~oes com o FS ainda em 2,0--2,4 (FS m\'inimo
+1,84--2,06); o instante \'e gravado em \texttt{t\_fail} e as figuras o marcam como ``transiente sem converg\^encia'',
+n\~ao como ruptura.
+\item FS por elementos finitos (SRM) e n\~ao por equil\'ibrio-limite; porosidade constante; sem histerese; uma \'unica
+malha (sem estudo de converg\^encia).
+\item Tr\^es defeitos do avan\c{c}o no tempo foram corrigidos depois de parte dos c\'alculos: (a) a busca linear do
+Newton impedia a converg\^encia quando a corre\c{c}\~ao de press\~ao j\'a estava abaixo da toler\^ancia; (b) depois de
+uma tentativa com bissec\c{c}\~ao que aceitava parte do passo e falhava, a nova tentativa partia do estado parcial, e o
+estado ficava \`a frente do rel\'ogio; (c) a infiltra\c{c}\~ao dos passos subdivididos s\'o contava o \'ultimo
+subpasso. Juntos, (a) e (b) produziam saltos no transiente: no item A1 com $\psi=0$ e 18~mm/h o FS m\'inimo era 1,08
+em vez de 1,31; no A2 (G1) com 9~mm/h, 1,04 em vez de 1,17 (ar ativo); no A3 com $\theta=135^\circ$ e 36~mm/h, 1,15 em
+vez de 1,22. Com (a) j\'a corrigido, (b) mudou o FS m\'inimo em no m\'aximo 0,006 nos casos do A1 com $\psi=0$, os
+\'unicos com novas tentativas (e o FS de um instante em at\'e 0,01). Os itens A1--A6 e a variante (iii) da S\'erie B
+foram recalculados depois das tr\^es corre\c{c}\~oes (A1, A2 e A6 com uma vers\~ao de (c) que ainda n\~ao tratava os
+passos em que o conjunto alagado n\~ao se estabiliza, o que n\~ao ocorreu em nenhum dos 105 casos de A3--A5 e da
+S\'erie B); os casos de Tang, Zhang, Pradhan e do patamar (Se\c{c}\~oes~\ref{sec:benchmarks} e \ref{sec:patamar})
+depois de (a). As variantes (i) e (ii) da S\'erie B, as S\'eries A, C e D e o estudo de anisotropia s\~ao anteriores
+\`as tr\^es corre\c{c}\~oes e podem conter o mesmo erro; os tr\^es casos que n\~ao convergem (item acima) s\~ao desse
+conjunto.
+\end{itemize}

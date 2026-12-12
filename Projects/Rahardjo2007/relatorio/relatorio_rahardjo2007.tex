@@ -1,0 +1,1480 @@
+% relatorio_rahardjo2007.tex: a reproducao da Serie B de Rahardjo et al. (2007) no NeoPZ (Projects/Rahardjo2007). Figuras
+% e tabelas: gera_dados.py, com os dados de ~/projects/runs/rahardjo2007; ./gera.sh refaz tudo.
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern,amsmath,amssymb,booktabs,graphicx,geometry,caption,float,xcolor}
+\usepackage[hidelinks]{hyperref}
+\geometry{margin=2.3cm}
+\captionsetup{font=small}
+\emergencystretch=2em
+\providecommand{\versao}{}
+\newcommand{\afazer}[1]{\textcolor{red}{[A FAZER: #1]}}
+\IfFileExists{numeros.tex}{\input{numeros.tex}}{}
+\IfFileExists{numeros_etapa2.tex}{\input{numeros_etapa2.tex}}{}
+\IfFileExists{numeros_eqc.tex}{\input{numeros_eqc.tex}}{}
+\IfFileExists{numeros_cb.tex}{\input{numeros_cb.tex}}{}
+\providecommand{\arPwMax}{--}\providecommand{\arPaMax}{--}\providecommand{\arPaRms}{--}
+\providecommand{\arPaPicoNz}{--}\providecommand{\arPaPicoCb}{--}\providecommand{\arFsTres}{--}
+\providecommand{\arFsUm}{--}\providecommand{\arHipTres}{--}\providecommand{\arHipUm}{--}
+\providecommand{\batNTres}{0}\providecommand{\batNUm}{0}
+\providecommand{\arPwRms}{--}\providecommand{\arPaSat}{--}\providecommand{\arPaDif}{--}\providecommand{\arPaFimT}{48}
+\providecommand{\arPaFimNz}{--}\providecommand{\arPaFimCb}{--}\providecommand{\arDomFimNz}{--}
+\providecommand{\arDomFimCb}{--}\providecommand{\arResto}{--}\providecommand{\arKraLivre}{--}\providecommand{\arKraPw}{--}
+\providecommand{\arKraT}{24}\providecommand{\arKraDomA}{--}\providecommand{\arKraDomB}{--}
+\providecommand{\arKraParaCinco}{--}\providecommand{\arKraParaSeis}{--}
+\providecommand{\eDFeitas}{0}\providecommand{\eDTotal}{408}
+\providecommand{\nFeitos}{0}\providecommand{\nTotal}{28}\providecommand{\difMedia}{--}\providecommand{\difMax}{--}
+\providecommand{\nCasos}{0}\providecommand{\nCampos}{0}\providecommand{\nMalhasF}{0}\providecommand{\iFeitos}{0}
+\providecommand{\nCamposI}{0}\providecommand{\nPerfis}{0}\providecommand{\durErro}{--}
+
+\title{Reprodução de Rahardjo et al.\ (2007), Série B:\\ o FS de um talude homogêneo sob chuva,\\ com ar passivo e com
+ar ativo\\ \large relatório das simulações (\texttt{Projects/Rahardjo2007})}
+\author{Diogo Cecílio}
+\date{\versao}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+H.~Rahardjo, T.~H.~Ong, R.~B.~Rezaur e E.~C.~Leong (2007), \emph{Factors controlling instability of homogeneous soil
+slopes under rainfall} (J.\ Geotech.\ Geoenviron.\ Eng.\ 133(12):1532--1543), calculam no SEEP/W e no SLOPE/W o fator de
+segurança de um talude homogêneo de 10~m a 45° sob chuvas de 24~h, em três solos residuais de Singapura. Na Série B a
+intensidade varia de $k_s/40$ a $10\,k_s$; dela saem a Fig.~5 (o FS ao longo de 48~h), as Figs.~6 e 7 (o FS mínimo
+contra a intensidade e a sigmoide da Eq.~6) e a Tabela~5 (onde está o nível d'água no FS mínimo). Aqui a Série B inteira
+(28 rodadas: as 21 da Tabela~2 e os 7 pontos que só aparecem nas Figs.~6 e 7) é calculada com o modelo (iii) do
+NeoPZ: esqueleto rígido e ar passivo, só a percolação da água, como no SEEP/W, e o FS pelo SRM de hora em hora.
+As \nFeitos{} rodadas reproduzem o artigo dentro do erro de leitura das figuras: os FS mínimos ficam a até \difMax{}
+dos da Fig.~6; os \cincoN{} pontos da Fig.~5 ficam a até \cincoMax{}, \cincoFrac\,\% deles a até 0,03; as \catTot{}
+categorias de nível d'água da Tabela~5 saem iguais; e a Eq.~6 ajustada aos nossos pontos fica com os parâmetros do
+artigo. O transiente foi conferido com o CODE\_BRIGHT, um programa independente: no $f_{50,-5}$ a 36~mm/h, com a
+mesma malha e o van Genuchten equivalente, o $p_w$ difere no máximo \cbMax~kPa. No mesmo caso com o ar ativo, o $p_w$
+difere no máximo \arPwMax~kPa, o $p_a$ onde há ar livre \arPaMax~kPa e o FS \arFsUm.
+
+As mesmas rodadas com o ar ativo (modelo (i)) mudam a forma da curva do FS mínimo contra a intensidade. Nas chuvas
+médias, o ar comprimido entre a frente de umedecimento e o nível d'água levanta a poropressão com o solo ainda não
+saturado, e o FS mínimo cai até \quedaCem{} ($f_{100,-6}$ a \quedaCemI~mm/h) e \quedaCinq{} ($f_{50,-5}$ a
+\quedaCinqI~mm/h). Nas chuvas fortes,
+o ar preso não deixa o talude saturar, e o patamar de baixo sobe de 0,83 para \AUmDez{} ($f_{10,-4}$) e \AUmCinq{}
+($f_{50,-5}$); no $f_{100,-6}$, que não satura, ele cai de \ATresCem{} para \AUmCem. A sigmoide da Eq.~6 continua
+valendo, com outros parâmetros: a transição vai para chuvas menores e fica mais abrupta ($I_{r(thr)}$ de \ThrksTresCinq{}
+para \ThrksUmCinq~$k_s$ no $f_{50,-5}$). O modelo (ii), acoplado como o (i) mas com o ar passivo, fica a até \defMax{}
+do (iii): a deformação do esqueleto pesa pouco, e quase toda a diferença vem do ar. É o ponto de partida da Eq.~6
+corrigida para o FS com ar.
+
+A etapa 2 (\eDTotal{} rodadas, Seção~\ref{sec:etapa2}) confere e estende esses resultados. O piso de $k_{ra}$ não
+pesa. As chuvas de 6 a 144~h levam a transição da Eq.~6 para intensidades menores nos dois modelos, e o patamar de baixo
+do (i) desce em direção ao valor saturado: o ar atrasa a saturação, mas não a impede. Os 6 solos que separam $a$ de
+$k_s$ mostram que $k_s$ decide se o talude satura e que $a$ entra pelo déficit de umidade inicial $\Delta\theta_0$.
+Com $a \ge 50$~kPa, os parâmetros da Eq.~6 de todos os solos e durações caem em curvas de uma variável só,
+$L_s = k_s D/\Delta\theta_0$, nos dois modelos. Com o mesmo $L_s$, o ar baixa a intensidade de limiar para cerca de
+\eLRazao{} da do (iii), e o seu efeito no patamar de baixo muda de sinal onde o (iii) satura. Daí saem duas equações,
+cada uma com uma versão para o ar passivo (iii) e outra para o ar ativo (i). A primeira dá o FS mínimo, como a Eq.~6:
+uma sigmoide em $I_r/k_s$ com os parâmetros em função de $L_s$, com erro médio de \eqRmsTres{} e \eqRmsUm. A segunda dá
+o instante $t_1$ em que o FS chega a 1, que é também o limiar de intensidade e duração da ruptura, com erro médio de
+\eqTRmsTres{} e \eqTRmsUm\,\%.
+\end{abstract}
+
+\tableofcontents
+
+\section{O artigo e a Série B}
+\paragraph{O talude (Fig.~2 do artigo).} Altura $H_s = 10$~m, inclinação $\alpha = 45°$, domínio de 70~m de largura
+(30~m de crista, 10~m de face e 30~m de pé) e 30~m de altura na crista. O nível d'água inicial fica $H_w = 5$~m abaixo do
+pé e sobe 7° para dentro do maciço; a poropressão inicial é hidrostática, limitada a $-75$~kPa. Contornos da
+percolação: fluxo nulo na base e nas laterais acima do nível; carga total igual à inicial nas laterais abaixo dele; na
+superfície, o fluxo $q = I_r$ (o \emph{unit flux} do SEEP/W).
+
+\paragraph{Os solos (Tabela~1).} Retenção de Fredlund e Xing com $C(\psi) = 1$, $n = m = 1$ e $\theta_s = 0{,}45$:
+$\theta_w = \theta_s/\ln(e + \psi/a)$; permeabilidade de Leong e Rahardjo, $k_w = k_s\,\Theta^4$ ($\Theta =
+\theta_w/\theta_s$). Os três solos só diferem em $a$ e $k_s$: $f_{10,-4}$ ($a = 10$~kPa, $k_s = 10^{-4}$~m/s $= 360$~mm/h),
+$f_{50,-5}$ (50~kPa, $10^{-5}$~m/s $= 36$~mm/h) e $f_{100,-6}$ (100~kPa, $10^{-6}$~m/s $= 3{,}6$~mm/h). Resistência de
+Fredlund, $\tau = c' + (\sigma_n - u_a)\tan\phi' + (u_a - u_w)\tan\phi^b$ (Eq.~5), com $c' = 10$~kPa, $\phi' = \phi^b =
+26°$ e $\gamma = 20$~kN/m$^3$ acima e abaixo do nível.
+
+\paragraph{Retenção e permeabilidade.} A curva de retenção é a de Fredlund e Xing (1994),
+\begin{equation}
+\theta_w(s) = C(s)\,\frac{\theta_s}{\left\{\ln\left[e + (s/a)^n\right]\right\}^m},
+\qquad C(s) = 1,\quad n = m = 1,\quad \theta_s = 0{,}45,
+\end{equation}
+com $s = u_a - u_w$ a sucção ($s = -p_w$ nos modelos (iii) e (ii), com $p_a = 0$; $s = p_a - p_w$ no (i)) e
+$\theta_w = \theta_s$ para $s \le 0$. Com $\theta_r = 0$, o grau de saturação é $S_w = \Theta = \theta_w/\theta_s =
+1/\ln(e + s/a)$. O parâmetro $a$ (10, 50 e 100~kPa) faz o papel da entrada de ar. A permeabilidade à água é a de
+Leong e Rahardjo (1997), uma potência de $\Theta$,
+\begin{equation}
+k_w(s) = k_s\,\Theta^p,\qquad p = 4,
+\end{equation}
+com o piso $k_{rw} \ge 10^{-12}$ (numérico). No modelo (i) a fase de ar tem a permeabilidade relativa de
+Brooks--Corey (não está no artigo, que não modela o ar),
+\begin{equation}
+k_{ra} = \max\left[(1 - S_e)^2\left(1 - S_e^{(2+\lambda)/\lambda}\right),\ 10^{-4}\right],\qquad
+\lambda = 3,\quad S_e = S_w,
+\end{equation}
+e a mesma permeabilidade intrínseca da água: a condutividade ao ar, em termos de pressão, é $k_s\,(\mu_w/\mu_a)\,k_{ra}/
+\gamma_w$, com $\mu_w/\mu_a = 55{,}6$. A Fig.~\ref{fig:solos} mostra as três curvas.
+
+\paragraph{A cauda da curva de retenção.} Com $C(s) = 1$, como no artigo (seguindo Leong e Rahardjo 1997a), $\theta_w$ só
+vai a zero quando $s \to \infty$: para $S_w = 0{,}2$ a sucção teria de chegar a 1460~kPa no $f_{10,-4}$, 7300~kPa no
+$f_{50,-5}$ e 14\,600~kPa no $f_{100,-6}$, e em $10^6$~kPa ainda sobra $\theta_w \approx 0{,}04$ a 0,05. É a mesma
+curva da Fig.~3(a) do artigo ($\theta_w$ = 0,34, 0,18 e 0,04 em 10, 100 e $10^6$~kPa no $f_{10,-4}$). A correção de
+Fredlund e Xing, $C(s) = 1 - \ln(1 + s/s_r)/\ln(1 + 10^6/s_r)$, levaria $\theta_w$ a zero em $10^6$~kPa. Nas rodadas,
+porém, a sucção fica em até 75~kPa (o limite do estado inicial; 135~kPa sem ele, Seção~\ref{sec:semlimite}), e $S_w$
+nunca desce de 0,43 ($f_{10,-4}$), 0,70 ($f_{50,-5}$) e 0,80 ($f_{100,-6}$). Nessa faixa a correção mudaria $\theta_w$
+em menos de 1\,\% com $s_r \ge 1000$~kPa (6\,\% com $s_r = 100$~kPa), e a cauda acima de 1000~kPa não é usada.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figs/solos.pdf}
+\caption{Os três solos: a retenção $\theta_w(s)$ (a sucção inicial é limitada a 75~kPa), a permeabilidade à água
+$k_w = k_s\Theta^4$, e as permeabilidades relativas contra $S_w$: ao ar (Brooks--Corey, $\lambda = 3$, piso
+$10^{-4}$; só no modelo (i)) e à água ($S_w^4$). Cinza: a faixa de sucção das rodadas (até 75~kPa); tracejada: 135~kPa,
+o máximo sem o limite. À direita, as verticais tracejadas são o menor $S_w$ das rodadas em cada solo.}\label{fig:solos}
+\end{figure}
+
+\paragraph{As rodadas.} Sete intensidades por solo (Tabela~2), múltiplos de $k_s$: $f_{10,-4}$ de $k_s/40 = 9$ a $2{,}5\,k_s
+= 900$~mm/h; $f_{50,-5}$ de $k_s/10 = 3{,}6$ a $5\,k_s = 180$~mm/h; $f_{100,-6}$ de $k_s/4 = 0{,}9$ a $10\,k_s = 36$~mm/h.
+As Figs.~6 e 7 têm mais 7 pontos ($f_{10,-4}$ a 0,9, 1,8 e 3,6; $f_{50,-5}$ a 0,9, 1,8 e 45; $f_{100,-6}$ a 0,36~mm/h),
+também calculados aqui. A chuva dura 24~h e o FS vai até 48~h. Os marcadores da Fig.~5 estão em 0, 1, 2, 3, 6, 12, 24,
+28, 32, 40 e 48~h: o FS mínimo do artigo é o menor desses instantes. Os valores do artigo foram lidos das figuras
+(\texttt{data/}; erro de leitura de $\approx 0{,}02$, até $\approx 0{,}04$ entre 1 e 3~h, onde os marcadores se
+sobrepõem).
+
+\section{O modelo no NeoPZ}\label{sec:metodo}
+\subsection{As leis de fluxo e os balanços de massa}\label{sec:fluxo}
+As duas fases fluidas seguem a lei de Darcy generalizada, com a mesma permeabilidade intrínseca
+$\kappa = k_s\mu_w/\gamma_w$ e as permeabilidades relativas da Seção~1 ($y$ para cima, $\mathbf g = -g\,\mathbf e_y$):
+\begin{align}
+\text{água:}\quad \mathbf q_w &= -\frac{\kappa\,k_{rw}}{\mu_w}\left(\nabla p_w - \rho_w\mathbf g\right)
+  = -\frac{k_s\,k_{rw}(S_w)}{\gamma_w}\left(\nabla p_w + \gamma_w\,\mathbf e_y\right),\\
+\text{ar:}\quad \mathbf q_a &= -\frac{\kappa\,k_{ra}}{\mu_a}\left(\nabla p_a - \rho_a\mathbf g\right)
+  = -\frac{\mu_w}{\mu_a}\,\frac{k_s\,k_{ra}(S_w)}{\gamma_w}\left(\nabla p_a + \gamma_a\,\mathbf e_y\right),
+\end{align}
+com $\mathbf q_w$ e $\mathbf q_a$ relativos ao esqueleto, $\mu_w/\mu_a = 55{,}6$ e $\gamma_a = 0{,}0118$~kN/m$^3$. A
+água em termos de carga é a forma usual: $\mathbf q_w = -k_w\nabla h$, com $h = y + p_w/\gamma_w$ e $k_w = k_s
+k_{rw}$. A água é pouco compressível ($K_w = 2{,}2$~GPa) e o ar é gás ideal isotérmico ($\rho_a \propto p_a + p_{atm}$).
+Para cada fluido $\pi\in\{w,a\}$, a massa por unidade de volume é $nS_\pi\rho_\pi$, e o seu balanço, em relação ao
+esqueleto, é
+\begin{equation}
+\frac{1}{\rho_\pi}\frac{\mathrm d(nS_\pi\rho_\pi)}{\mathrm dt}+nS_\pi\,\dot\varepsilon_v
++\frac{1}{\rho_\pi}\nabla\!\cdot(\rho_\pi\mathbf q_\pi)=s_\pi,
+\qquad
+\mathbf q_\pi=-\lambda_\pi\big(\nabla p_\pi-\rho_\pi\mathbf g\big),\qquad \lambda_\pi = \frac{\kappa\,k_{r\pi}}{\mu_\pi},
+\label{eq:massa-fase}
+\end{equation}
+com $s_\pi = 0$ aqui (sem fontes). Para chegar à forma que o código resolve:
+\begin{itemize}
+  \item \textbf{porosidade:} com grãos incompressíveis ($\alpha = 1$), $\dot n = (1-n)\,\dot\varepsilon_v$; então
+    $S_\pi\dot n + nS_\pi\dot\varepsilon_v = S_\pi\dot\varepsilon_v$. Nos outros coeficientes $n = n_0 = 0{,}45$;
+  \item \textbf{fluidos:} a água com $\dot\rho_w/\rho_w = \dot p_w/K_w$ ($K_w = 2{,}2$~GPa); o ar ideal isotérmico com
+    $\dot\rho_a/\rho_a = \dot p_a/(p_a + p_{atm})$;
+  \item \textbf{transporte:} $\rho_\pi^{-1}\nabla\!\cdot(\rho_\pi\mathbf q_\pi) = \nabla\!\cdot\mathbf q_\pi +
+    c_\pi\,\mathbf q_\pi\cdot\nabla p_\pi$, com $c_w = 1/K_w$ (desprezado no código) e $c_a = 1/(p_a + p_{atm})$
+    (mantido).
+\end{itemize}
+Assim:
+\begin{align}
+\text{água:}\quad & S_w\,\dot\varepsilon_v + n\,\dot S_w + \frac{n S_w}{K_w}\,\dot p_w + \nabla\!\cdot\mathbf q_w = 0,\\
+\text{ar:}\quad & S_a\,\dot\varepsilon_v + n\,\dot S_a + \frac{n S_a}{p_a + p_{atm}}\,\dot p_a + \nabla\!\cdot\mathbf q_a
+  + \frac{\mathbf q_a\cdot\nabla p_a}{p_a + p_{atm}} = 0,
+\end{align}
+com $S_a = 1 - S_w$ e $\dot S_w = -\Gamma\,(\dot p_a - \dot p_w)$, $\Gamma = -dS_w/ds$ a capacidade de retenção; o
+equilíbrio mecânico está na Seção~\ref{sec:equil}. Os modelos usam essas equações assim:
+\begin{itemize}
+  \item \textbf{(iii)}: só o balanço da água, sem $\dot\varepsilon_v$ (esqueleto rígido) e com $p_a = 0$. É a equação de
+    Richards do SEEP/W: $n\Gamma\,\dot p_w + (nS_w/K_w)\,\dot p_w + \nabla\!\cdot\mathbf q_w = 0$.
+  \item \textbf{(ii)}: o balanço da água com $\dot\varepsilon_v$ e o equilíbrio (esqueleto elástico); $p_a = 0$.
+  \item \textbf{(i)}: as três equações. No ar, $p_a = 0$ só na superfície; nas outras bordas o fluxo de ar é nulo.
+\end{itemize}
+
+\subsection{O equilíbrio mecânico}\label{sec:equil}
+O esqueleto obedece ao equilíbrio quase estático, em deformação plana e pequenas deformações:
+\begin{equation}
+\nabla\!\cdot\boldsymbol\sigma + \rho_b\,\mathbf g = \mathbf 0,\qquad
+\boldsymbol\varepsilon = \tfrac12\left[\nabla\mathbf u + (\nabla\mathbf u)^{\mathsf T}\right],\qquad
+\varepsilon_v = \nabla\!\cdot\mathbf u,
+\end{equation}
+com o peso específico $\rho_b g = \gamma = 20$~kN/m$^3$ constante (acima e abaixo do nível, como no artigo). A tensão
+total se divide pela tensão efetiva de Bishop (tração positiva, pressões positivas em compressão):
+\begin{equation}
+\boldsymbol\sigma = \boldsymbol\sigma' - \alpha\,p_B\,\mathbf I,\qquad
+p_B = p_a - \chi\,(p_a - p_w) = p_a - \chi\,s,\qquad \alpha = 1.
+\end{equation}
+Aqui $\chi = \tan\phi^b/\tan\phi' = 1$, a escolha que reproduz a resistência de Fredlund do artigo (Eq.~5):
+$p_B = p_w$, e a tensão efetiva é $\boldsymbol\sigma' = \boldsymbol\sigma + p_w\mathbf I$. O critério de Mohr--Coulomb em
+$\boldsymbol\sigma'$ dá, num plano com tensão normal $\sigma_n$ (compressão positiva),
+\begin{equation}
+\tau_f = c' + (\sigma_n - p_w)\tan\phi' = c' + (\sigma_n - u_a)\tan\phi' + (u_a - u_w)\tan\phi^b,
+\qquad \phi^b = \phi',
+\end{equation}
+que é a Eq.~5 do artigo. Com $\chi = 1$, $p_a$ sai da resistência: o ar só age através de $p_w$.
+\begin{itemize}
+  \item \textbf{Constitutivo:} $\boldsymbol\sigma'$ sai do Mohr--Coulomb associado ($c' = 10$~kPa, $\phi' = \psi =
+    26°$) com a parte elástica isotrópica ($E = 20$~MPa, $\nu = 0{,}3$), retorno analítico e tangente consistente.
+  \item \textbf{Contornos:} base presa ($u_x = u_y = 0$), laterais com $u_x = 0$, superfície livre.
+  \item \textbf{No transiente:} o (iii) não resolve o equilíbrio (esqueleto rígido). No (ii) e no (i) ele é resolvido
+    junto com os balanços de massa, com $c' = 10^9$ (resposta elástica) e a partir do estado geostático: o peso com as
+    pressões iniciais, depois $\mathbf u = \mathbf 0$ com a tensão mantida. O termo $S_\pi\,\dot\varepsilon_v$ dos
+    balanços de massa (Seção~\ref{sec:fluxo}) é o acoplamento de volta.
+  \item \textbf{No fator de segurança:} as pressões de um instante ficam congeladas e só o equilíbrio é resolvido, com
+    $c'/F$ e $\tan\phi'/F$ (Seção~\ref{sec:metodo}, SRM).
+\end{itemize}
+
+\subsection{O transiente}
+\begin{itemize}
+  \item \textbf{Material:} \texttt{TPZMatUnsaturatedUPwPa} (formulação $\mathbf u$--$p_w$--$p_a$), deformação plana,
+    $\mathbf u$ quadrático e $p_w$, $p_a$ lineares. No modelo (iii) o acoplamento hidromecânico e a fase de ar estão
+    desligados nas equações de massa (esqueleto rígido, $p_a = 0$): só a equação da água evolui (Richards), com o
+    armazenamento concentrado nos vértices e $K_w = 2{,}2$~GPa.
+  \item \textbf{Tempo:} Euler implícito com passo de 0,1~h (metades só se o Newton não converge), Newton com o
+    jacobiano consistente, solver direto (LU esparsa).
+  \item \textbf{Contornos:} os do artigo (carga nas laterais abaixo do nível inicial, fluxo nulo no resto). Na
+    superfície, o fluxo $I_r$ por metro inclinado (o \emph{unit flux} do SEEP/W) com a condição unilateral $p_w \le 0$:
+    o nó em que $p_w$ chegaria a 0 passa à face de percolação ($p_w = 0$) e volta ao fluxo quando a vazão pedida fica
+    abaixo de $I_r$. O excesso escoa, como o artigo descreve.
+  \item \textbf{Malha} (Fig.~\ref{fig:malhas}): camadas que seguem o terreno, colunas a cada 1~m, a primeira camada com
+    0,3\,\% da altura da coluna (6 a 9~cm) crescendo 15\,\% até 2,5\,\% (0,5 a 0,75~m); 6860 triângulos, 35\,018
+    equações.
+  \item \textbf{Verificação:} o transiente do (iii) foi conferido com o CODE\_BRIGHT, um programa independente
+    (Seção~\ref{sec:codebright}): no $f_{50,-5}$ a 36~mm/h, o $p_w$ difere no máximo \cbMax~kPa.
+\end{itemize}
+
+\subsection{O fator de segurança: SRM}
+\begin{itemize}
+  \item \textbf{Definição:} o FS é o fator $F$ que leva o talude ao colapso quando a resistência é reduzida para
+    $c'/F$ e $\tan\phi'/F$ (redução de resistência). Com $\chi = \tan\phi^b/\tan\phi' = 1$, a parcela da sucção,
+    $\chi\,s\tan\phi'$, cai junto: é o $\tan\phi^b/F$ do Bishop, o mesmo fator do equilíbrio limite do artigo. A
+    diferença é a superfície: livre no SRM, circular no Bishop simplificado.
+  \item \textbf{Pressões congeladas:} em cada instante, $p_w$ do transiente é interpolada linearmente da malha do
+    transiente para a do fator e fica fixa ($p_a = 0$); o fator resolve só o equilíbrio.
+  \item \textbf{Material do fator:} Mohr--Coulomb associado ($\psi = \phi'$), retorno analítico e tangente consistente
+    (\texttt{TPZPlasticStepVoigt<TPZYCMohrCoulombPV2>}), $E = 20$~MPa, $\nu = 0{,}3$ (não mudam o FS); $\mathbf u$
+    quadrático. Cada análise parte do estado sem tensões.
+  \item \textbf{Caminho:} (1) o peso é aplicado de 0 a 1 com $F = F_0 = 0{,}8$ (se o talude não fica em pé, $F_0/2$);
+    (2) $F$ cresce por \emph{arc-length} cilíndrico, com a carga tangente $-\partial R/\partial F$ por diferença finita,
+    até um patamar. O FS é o maior $F$ do caminho.
+  \item \textbf{Refinamento adaptativo, refeito do zero em cada instante:} a malha inicial (catetos de 5~m) e 4
+    níveis; em cada nível, os triângulos com $\sqrt{J_2(\boldsymbol\varepsilon^p)} \ge 0{,}1$ do maior (a banda de
+    ruptura) são divididos e o SRM é refeito. O FS é o do último nível (Tabela~\ref{tab:niveis}).
+  \item \textbf{Instantes:} de hora em hora, de 0 a 48~h (49 análises por rodada).
+\end{itemize}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.92\textwidth]{figs/malhas.pdf}
+\caption{As malhas. (a) A malha do transiente, a mesma em todas as rodadas (a conferência de malha da
+Tabela~\ref{tab:malha} usa outra, com as colunas e as camadas pela metade: 25\,378 triângulos). (b) O detalhe da
+crista: as camadas finas junto à superfície acompanham a frente de umedecimento. (c) A malha inicial do fator; em cada
+instante ela é refinada 4 vezes na banda de ruptura (Fig.~\ref{fig:malhasF}). Tracejado: o nível d'água
+inicial.}\label{fig:malhas}
+\end{figure}
+
+\paragraph{Conferência de malha.} Nos três casos extremos ($f_{10,-4}$ a 900, $f_{50,-5}$ e $f_{100,-6}$ a 36~mm/h), a
+mesma rodada com a malha do transiente e o passo de tempo pela metade (colunas a cada 0,5~m, camadas de 0,15 a
+1,25\,\%, $\Delta t = 0{,}05$~h; 25\,378 triângulos), nos instantes do artigo:
+
+\begin{table}[H]\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\caption{O FS nos instantes do artigo com a malha base e com a malha e o passo pela metade (fina).}\label{tab:malha}
+\resizebox{\textwidth}{!}{\input{tab/malha.tex}}
+\end{table}
+
+A malha e o passo pela metade mudam o FS em no máximo 0,008 (no $f_{10,-4}$ a 900~mm/h, em 1 e 6~h, quando a frente de
+umedecimento ainda está nos primeiros metros); nos outros dois casos, em 0,004 e 0,001. O erro do transiente fica bem
+abaixo do erro de leitura das figuras do artigo ($\approx 0{,}02$), e a malha base serve para as 28 rodadas e para o
+modelo (i). (A malha fina tem 125\,978 equações e 960 passos: 55 a 65~min por rodada no PC, com 4 threads.)
+
+\section{O FS ao longo do tempo (Fig.~5)}
+\begin{figure}[H]\centering
+\includegraphics[width=0.9\textwidth]{figs/fs_tempo.pdf}
+\caption{O FS contra o tempo nos três solos: o NeoPZ (modelo (iii), linhas, FS de hora em hora) e a Fig.~5 do artigo
+(círculos). Chuva até 24~h (tracejado).}\label{fig:fs}
+\end{figure}
+
+As curvas do NeoPZ passam pelos marcadores do artigo nos três solos: dos \cincoN{} pontos da Fig.~5, \cincoFrac\,\%
+ficam a até 0,03 e todos a até \cincoMax{} (desvio quadrático médio de \cincoRms). O que sobra tem padrão:
+\begin{itemize}
+  \item \textbf{Em 0~h} o nosso FS é 2,098 e o do artigo $\approx 2{,}11$, nos três solos (o estado inicial é o mesmo:
+    a sucção limitada a 75~kPa não depende do solo). É a diferença entre os métodos: o SRM, com a superfície de
+    ruptura livre, contra o círculo do Bishop simplificado.
+  \item \textbf{Entre 1 e 6~h}, no $f_{50,-5}$ e no $f_{100,-6}$, os nossos pontos ficam até 0,05 abaixo. É onde os
+    marcadores do artigo se sobrepõem e a leitura erra até 0,04.
+  \item \textbf{No patamar saturado} ($f_{10,-4}$ de 180 a 900~mm/h e $f_{50,-5}$ a 90 e 180~mm/h, com o nível d'água
+    na crista) o nosso FS é 0,826 e o do artigo 0,81. O FS do SRM ainda cai $\approx 0{,}01$ do nível 3 para o 4 do
+    refinamento (Tabela~\ref{tab:niveis}): o FS convergido deve ficar perto de 0,815.
+  \item \textbf{Depois da chuva} a recuperação também bate. O $f_{10,-4}$ recupera depressa: FS $\approx 1{,}6$ em
+    48~h em todas as intensidades que saturaram o talude. O $f_{50,-5}$ recupera devagar, e o $f_{100,-6}$ quase nada.
+    No $f_{100,-6}$ até 9~mm/h o FS ainda cai depois que a chuva para (o mínimo fica entre 27 e 35~h), porque a
+    água que entrou continua descendo.
+\end{itemize}
+
+\section{O FS mínimo e a Eq.~6 (Figs.~6 e 7)}\label{sec:fsmin}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figs/fs_min.pdf}
+\caption{O FS mínimo (0 a 48~h) contra a intensidade: o artigo (Fig.~7, vazios) com a sua Eq.~6 (tracejado), e o NeoPZ
+(cheios) com a Eq.~6 ajustada aos nossos pontos.}\label{fig:fsmin}
+\end{figure}
+
+\begin{table}[H]\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\caption{O FS inicial e o FS mínimo, nosso e do artigo (Fig.~6), e a categoria do nível d'água no FS mínimo (Tabela~3
+do artigo: I, o nível chega à crista; II, ao meio da face; III, ao pé; IV, não chega à superfície), nossa e do artigo
+(Tabela~5). A nossa categoria é o ponto mais alto da superfície que o nível toca (Seção~\ref{sec:nivel}). ``Nos
+instantes do artigo'': o nosso mínimo só entre 0, 1, 2, 3, 6, 12, 24, 28, 32, 40 e 48~h.}\label{tab:fsmin}
+\resizebox{\textwidth}{!}{\input{tab/fs_min.tex}}
+\end{table}
+
+\begin{table}[H]\centering\small
+\caption{A Eq.~6, $F_{s(min)} = A + B/\{1 + \exp[-(I_r - C)/D]\}$ ($I_r$ em mm/h): os parâmetros do artigo (Fig.~7) e os
+ajustados aos nossos pontos. $I_{r(ini)}$ e $I_{r(thr)}$: as intensidades em que a tangente ao trecho inclinado da curva
+(no gráfico semilog) cruza o patamar de cima e o de baixo; entre parênteses, a mesma construção aplicada à Eq.~6 do
+artigo (ele traçou as tangentes à mão). $^\dagger$: $C$ fixo no valor do artigo (com $C < 0$ só $B\,e^{C/|D|}$ é
+identificável).}\label{tab:eq6}
+\input{tab/eq6.tex}
+\end{table}
+
+Os \nCasos{} FS mínimos ficam a até \difMax{} dos do artigo (diferença média \difMedia). A sigmoide da Fig.~7 sai
+inteira, com os dois patamares e o trecho inclinado no mesmo lugar. A Eq.~6 ajustada aos nossos pontos
+(Tabela~\ref{tab:eq6}):
+\begin{itemize}
+  \item \textbf{$f_{50,-5}$ e $f_{100,-6}$:} os quatro parâmetros livres ficam a até 3,5\,\% dos do artigo.
+  \item \textbf{$f_{10,-4}$:} o $C$ do artigo é negativo ($-118$~mm/h). Com $C < 0$, para $I_r \ge 0$, a Eq.~6 é
+    praticamente $A + B\,e^{C/|D|}\,e^{-I_r/|D|}$. Só o produto $B\,e^{C/|D|}$ conta, e o ajuste livre vai a
+    $B \approx 2{,}6\times10^4$ e $C \approx -540$ com a mesma curva; o mesmo acontece ajustando os pontos lidos do
+    próprio artigo. Com $C$ fixo em $-118$: $A = 0{,}82$, $B = 13{,}9$ e $D = -51{,}2$ (artigo: 0,81, 13,54 e $-52$).
+  \item \textbf{O patamar de baixo}, $A$, é o FS do talude saturado até a crista: 0,82 a 0,83, contra 0,81 e 0,82 no
+    artigo, igual nos dois solos que saturam. No $f_{100,-6}$ o nível não chega à superfície e o patamar de baixo é
+    outro: 1,45, como no artigo. Ali a chuva só tira a sucção das camadas de cima (Seção~\ref{sec:campos}).
+  \item \textbf{$I_{r(ini)}$ e $I_{r(thr)}$:} 10,2 e 144~mm/h (artigo: 11 e 140), 7,1 e 49 (8,5 e 51) e 2,6 e 11,4
+    (2,8 e 11). Comparando com a mesma construção aplicada à Eq.~6 do artigo (entre parênteses na tabela), as
+    diferenças ficam abaixo de 0,2~mm/h em $I_{r(ini)}$ e de 3\,\% em $I_{r(thr)}$. O resto é o traçado à mão do
+    artigo.
+  \item \textbf{Em múltiplos de $k_s$}, $I_{r(thr)}$ é $0{,}4\,k_s$ no $f_{10,-4}$, $1{,}4\,k_s$ no $f_{50,-5}$ e
+    $3{,}2\,k_s$ no $f_{100,-6}$. Em 24~h de chuva, o solo mais permeável chega ao patamar de baixo com uma fração de
+    $k_s$; o menos permeável precisa de várias vezes $k_s$, e mesmo assim o patamar é só o da perda de sucção.
+\end{itemize}
+
+\section{O nível d'água no FS mínimo (Tabela~5)}\label{sec:nivel}
+\begin{figure}[H]\centering
+\includegraphics[width=0.92\textwidth]{figs/nivel.pdf}
+\caption{O nível d'água (o topo da zona saturada que vem da base) no instante do FS mínimo, e a categoria da Tabela~3:
+nossa e, entre parênteses, a da Tabela~5 do artigo.}\label{fig:nivel}
+\end{figure}
+
+As \catOk{} de \catTot{} categorias da Tabela~5 saem iguais (Tabela~\ref{tab:fsmin}). A regra: a categoria é o ponto
+mais alto da superfície que o nível d'água toca (a menos de 5~cm) no instante do FS mínimo. A crista ($x \le 30$~m) dá
+I, a metade de cima da face ($x \le 35$~m) dá II, o resto da face e o pé dão III, e não tocar dá IV. O programa
+(\texttt{Categoria} em \texttt{main.cpp}) testa só três pontos ($x = 30$, 35 e 40~m) e dá II para o $f_{10,-4}$ a
+180~mm/h. Ali o nível fica 1~m abaixo da quina da crista, porque a água drena para a face, mas já está na superfície
+de $x = 16$ a 28~m (Fig.~\ref{fig:nivel}).
+
+Os solos se separam pelo nível d'água em 24~h (Tabela~\ref{tab:diag}):
+\begin{itemize}
+  \item \textbf{$f_{10,-4}$:} até 36~mm/h ($k_s/10$) o nível sobe até 3~m e não chega à superfície; a 90~mm/h chega
+    ao pé, e de 180~mm/h para cima, à crista.
+  \item \textbf{$f_{50,-5}$:} até 18~mm/h ($k_s/2$) não chega (a 18~mm/h fica 0,7~m abaixo do pé); a 36 e 45~mm/h
+    chega à metade de cima da face; de 54~mm/h para cima, à crista.
+  \item \textbf{$f_{100,-6}$:} o nível mal sai do lugar (sobe no máximo 1,6~m, junto ao pé) e fica na categoria IV em
+    todas as intensidades.
+\end{itemize}
+
+\paragraph{O refinamento do fator.} O FS em cada nível do refinamento adaptativo, no instante do FS mínimo das 21
+rodadas da Fig.~5:
+
+\begin{table}[H]\centering\small
+\caption{O FS em cada nível do refinamento adaptativo do SRM, no instante do FS mínimo.}\label{tab:niveis}
+\input{tab/niveis.tex}
+\end{table}
+
+Do nível 3 para o 4 o FS ainda cai de 0,002 a 0,015, e a queda diminui mais ou menos pela metade a cada nível. Por esse
+critério o FS convergido fica cerca de 0,01 abaixo do último nível. É um viés pequeno e sempre para cima; para comparar
+os modelos (iii) e (i) basta usar o mesmo refinamento nos dois.
+
+\section{O transiente e a primeira passagem}\label{sec:trans}
+\begin{table}[H]\centering\small
+\caption{O transiente: o FS em 0, 24 e 48~h; a fração da chuva até 24~h que infiltrou (a chuva por metro inclinado,
+74,1~m de superfície); a hora em que a superfície começa a alagar (face de percolação); o nível d'água em 24~h na
+crista ($x = 30$~m, superfície em 30~m), no meio da face (25~m) e no pé (20~m).}\label{tab:diag}
+\resizebox{\textwidth}{!}{\input{tab/diag.tex}}
+\end{table}
+
+\paragraph{Primeira passagem.} O instante $t_1$ em que o FS cruza 1 pela primeira vez (interpolado entre as horas
+vizinhas) é a ruptura: o que vem depois no cálculo usa a geometria intacta e as pressões de um talude que já rompeu. Com
+chuva constante, $t_1$ dá a ruptura para todas as durações: a rodada que rompe em $t_1$ rompe em qualquer chuva da
+mesma intensidade com duração $D \ge t_1$.
+
+\begin{table}[H]\centering\small
+\caption{As rodadas que rompem: $t_1$ (o FS cruza 1 descendo), o instante em que volta acima de 1 e o tempo abaixo de
+1.}\label{tab:cruza}
+\input{tab/cruza.tex}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Infiltração:} a chuva entra inteira até 36~mm/h ($k_s/10$) no $f_{10,-4}$, até 18~mm/h ($k_s/2$) no
+    $f_{50,-5}$ e até 5,4~mm/h ($1{,}5\,k_s$) no $f_{100,-6}$. Acima disso a superfície alaga e o excesso escoa. No
+    $f_{10,-4}$ a 900~mm/h só 17\,\% entra, e a superfície alaga já na primeira hora.
+  \item \textbf{Ruptura:} rompem (FS $< 1$) as três intensidades mais fortes do $f_{10,-4}$ (180, 360 e 900~mm/h,
+    $t_1$ = 10,6, 5,8 e 5,3~h) e as quatro mais fortes do $f_{50,-5}$ (45 a 180~mm/h, $t_1$ = 21,9 a 18,1~h). O
+    $f_{100,-6}$ não rompe. Acima de $I_{r(thr)}$ o $t_1$ quase não muda (de 5,8 para 5,3~h no $f_{10,-4}$, de 18,7
+    para 18,1~h no $f_{50,-5}$), porque o que passa da capacidade de infiltração escoa.
+  \item \textbf{Depois da chuva:} o FS volta acima de 1 em 2,6~h no $f_{10,-4}$ e em 5 a 8,5~h no $f_{50,-5}$.
+  \item \textbf{Duração crítica:} nas rodadas que rompem, o FS começa a subir assim que a chuva para (o mínimo cai em
+    24~h ou no patamar). Então $t_1$ é também, com boa aproximação, a menor duração de chuva que rompe o talude naquela
+    intensidade: 22~h a 45~mm/h no $f_{50,-5}$, 10,6~h a 180~mm/h no $f_{10,-4}$. Cada rodada que rompe dá um ponto da
+    curva intensidade--duração crítica.
+\end{itemize}
+
+\section{Campos de pressão e malhas do fator}\label{sec:campos}
+Seis rodadas no PC (duas intensidades por solo, com o FS em 0, 6, 12, 24 e 48~h) gravam o campo de $p_w$ e a malha
+final do fator em cada instante.
+
+\ifnum\nCampos>0
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figs/campos.pdf}
+\caption{O campo de $p_w$ em 6, 24 e 48~h. Isolinhas a cada 20~kPa na sucção ($-80$ a $-20$~kPa) e a cada 50~kPa
+acima de zero; a linha grossa é o nível d'água ($p_w = 0$). Onde ela não aparece ($f_{10,-4}$ a 900 e $f_{50,-5}$ a
+180~mm/h em 24~h), o talude está todo saturado.}\label{fig:campos}
+\end{figure}
+\fi
+\ifnum\nMalhasF>0
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figs/malhas_fator.pdf}
+\caption{A malha final do fator (a malha inicial e 4 níveis adaptativos) em 0 e 24~h, com o indicador plástico
+$\sqrt{J_2(\boldsymbol\varepsilon^p)}$ de cada triângulo, relativo ao maior do instante, em faixas de escala log. O
+critério do refinamento divide os triângulos com 0,1 ou mais (as duas faixas mais escuras).}\label{fig:malhasF}
+\end{figure}
+\fi
+
+Os campos mostram o mecanismo por trás das Tabelas~\ref{tab:diag} e \ref{tab:fsmin} (os números abaixo são de $p_w$ numa
+vertical sob a crista, $x = 20$~m):
+\begin{itemize}
+  \item \textbf{$f_{10,-4}$ a 90~mm/h:} em 24~h a camada de cima fica com sucção uniforme de 14~kPa. É a sucção em que
+    a permeabilidade iguala a chuva ($k_s\Theta^4 = 90$~mm/h dá $\psi \approx 14$~kPa), o regime de gradiente unitário.
+    A sucção não chega a zero e o FS para em 1,07; o nível sobe por baixo até a superfície do pé.
+  \item \textbf{$f_{10,-4}$ a 900~mm/h e $f_{50,-5}$ a 180~mm/h:} em 6~h a sucção do $f_{10,-4}$ já foi a zero até
+    7~m de profundidade, e em 24~h, nos dois, $p_w > 0$ da superfície à base. A superfície de ruptura fica mais rasa.
+    Em 0~h ela sai na crista uns 5~m atrás da quina e passa de 3 a 7~m abaixo do meio da face; em 24~h, no
+    $f_{10,-4}$ a 900~mm/h, sai na quina e passa de 2 a 4~m abaixo da face. A malha final do fator cai de 1397 para
+    746 triângulos, porque a banda é mais curta (Fig.~\ref{fig:malhasF}).
+  \item \textbf{$f_{50,-5}$ a 36~mm/h:} em 24~h a sucção sob a crista cai para 7 a 18~kPa em toda a coluna, e o nível
+    sobe 3~m, até a metade de cima da face. A superfície de ruptura sai na crista 1 a 2~m atrás da quina.
+  \item \textbf{$f_{100,-6}$:} a frente anda devagar. A 36~mm/h, em 24~h a sucção é zero na superfície e 23~kPa a 2~m,
+    mas ainda 51~kPa a 5~m (era 74). O nível não sobe, mas a superfície de ruptura também fica mais rasa: em 24~h ela
+    sai na crista 1 a 2~m atrás da quina (era 5~m) e corta a camada molhada junto à face, onde a sucção caiu.
+  \item \textbf{Em 48~h}, sem evaporação, a parte de cima drena e a sucção volta. No $f_{10,-4}$ ela passa de 75~kPa
+    no topo: é o equilíbrio hidrostático com o nível, sem o limite de 75~kPa do estado inicial. No $f_{100,-6}$ a água
+    que entrou se redistribui e a sucção fica em $\approx 45$~kPa nos 5 primeiros metros.
+  \item \textbf{A malha do fator} acompanha a banda de cada instante: o refinamento refeito do zero põe os triângulos
+    onde a banda está naquele instante, sem herdar a de 0~h.
+  \item \textbf{O indicador plástico} (Fig.~\ref{fig:malhasF}) varia ordens de grandeza. No último nível a deformação
+    se concentra na face, sobretudo junto ao pé: os triângulos com 0,1 do maior ou mais (os que o critério ainda
+    dividiria) ficam entre $x = 30$ e 42~m. A superfície inteira, da crista ao pé, aparece na faixa de 0,01 a 0,1. Em
+    0~h, com a resistência dividida por 2,1, a zona atrás da crista também plastifica, com 1 a 10\,\% do maior.
+\end{itemize}
+
+\section{Custo computacional}\label{sec:custo}
+\begin{table}[H]\centering\small
+\caption{Custo por rodada no fermi (Xeon Silver 4116; 7 rodadas por nó, 3 threads cada): os passos e o tempo do
+transiente de 48~h, as análises do fator, o tempo por FS (média e mínimo--máximo) e o tempo total (s).}\label{tab:custo}
+\resizebox{0.8\textwidth}{!}{\input{tab/custo.tex}}
+\end{table}
+
+Cada rodada (48~h de transiente e 49 FS) levou de \custoMin{} a \custoMax{}~min no fermi (média \custoMedio~min).
+As 28 rodadas, em 4 nós, levaram \campanha~min do início ao fim. O FS custa mais que o transiente: 33 a 62~s por
+análise, 55 a 76\,\% do total, contra 950 a 1440~s para o transiente inteiro (480 passos). O FS sai mais barato
+com o talude perto do colapso, porque o caminho de carga até o patamar é mais curto. O transiente sai mais caro nas
+chuvas que alagam a superfície, porque o Newton itera mais com a troca entre fluxo e face de percolação.
+
+\section{O ar ativo: modelo (i)}\label{sec:ar}
+\subsection{O que muda}
+As mesmas 28 rodadas, com as mesmas malhas, o mesmo passo de tempo, os mesmos instantes do FS e o mesmo SRM, mas com o
+transiente completo (as 28 rodadas; a do $f_{100,-6}$ a 5,4~mm/h foi refeita à parte, porque a sua trava ficou vazia na
+primeira leva):
+\begin{itemize}
+  \item \textbf{Acoplamento:} $\mathbf u$, $p_w$ e $p_a$ resolvidos juntos, com o esqueleto elástico ($E = 20$~MPa,
+    $\nu = 0{,}3$, os do \texttt{det\_3solos}; o artigo não dá). No transiente o Mohr--Coulomb tem $c' = 10^9$: ele só
+    dá as pressões e a deformação. O transiente parte do estado geostático (o peso com as pressões iniciais).
+  \item \textbf{O ar:} $p_a$ livre, com $p_a = 0$ só na superfície; na base e nas laterais o fluxo de ar é nulo, e o ar
+    só sai por cima. Permeabilidade relativa ao ar de Brooks--Corey ($\lambda = 3$) com piso de $10^{-4}$;
+    $\mu_w/\mu_a = 55{,}6$ (com o poro livre e o mesmo gradiente de pressão, o ar anda 55,6 vezes mais que a água);
+    ar como gás ideal ($p_{atm} = 101{,}3$~kPa).
+  \item \textbf{O fator:} $p_w$ e $p_a$ congeladas. Com $\chi = 1$ a resistência só depende de $\sigma - p_w$, e o ar
+    entra no FS pela poropressão: $p_w = p_a - s$. Com a mesma sucção (a mesma umidade), mais ar comprimido quer dizer
+    mais $p_w$ e menos resistência.
+  \item \textbf{O estado inicial é o mesmo:} o FS em 0~h sai 2,098 nos dois modelos.
+\end{itemize}
+
+\subsection{O FS no tempo e a pressão do ar}
+\IfFileExists{figs/fs_tempo_i.pdf}{%
+\begin{figure}[H]\centering
+\includegraphics[width=0.92\textwidth]{figs/fs_tempo_i.pdf}
+\caption{O FS (à esquerda) nos modelos (i), linhas cheias, e (iii), tracejadas, e a maior pressão do ar no domínio no
+(i) (à direita), nas 21 rodadas da Fig.~5. Chuva até 24~h. Nas seis rodadas que gravam campos, a maior $p_a$ fica na
+zona não saturada (no $f_{10,-4}$ e no $f_{50,-5}$, logo acima da zona saturada), menos no $f_{10,-4}$ depois da chuva:
+com o ar já escapado, ela é a do nó do topo do trecho da lateral direita com $p_w$ fixa, um efeito do contorno
+(Seção~\ref{sec:cbar}).}\label{fig:fsi}
+\end{figure}}{}
+
+\begin{itemize}
+  \item \textbf{$f_{10,-4}$:} até 36~mm/h ($k_s/10$) o ar escapa pela superfície. A maior $p_a$ fica abaixo de 4~kPa,
+    e o FS é o do (iii) a menos de 0,005. A 90~mm/h, $p_a$ chega a 34~kPa, mas o FS muda só 0,011. De 180~mm/h para
+    cima, $p_a$ fica em 49~kPa e o FS para em 0,89, acima do patamar saturado do (iii) (0,83).
+  \item \textbf{$f_{50,-5}$:} o ar age em todas as intensidades. A maior $p_a$ vai de 10~kPa (3,6~mm/h) a 55 e 56~kPa
+    (36~mm/h ou mais), e o FS cai mais depressa que no (iii). Até 45~mm/h o FS do (i) fica abaixo do (iii); de 54~mm/h para cima, o
+    (i) para em 0,94 e o (iii) desce até 0,83 a 0,89.
+  \item \textbf{$f_{100,-6}$:} a maior $p_a$ chega a 30~kPa a 3,6~mm/h e a 37--38~kPa de 9~mm/h para cima. O FS do (i) fica
+    abaixo do (iii) em todas as intensidades, 0,20 a 0,37 abaixo de 3,6~mm/h para cima, o máximo a 5,4~mm/h
+    ($1{,}5\,k_s$).
+  \item \textbf{O mínimo cai no fim da chuva:} em \iMinVinte{} das \iFeitos{} rodadas do (i), o FS mínimo é o de 24~h
+    (no $f_{100,-6}$ a 0,36 e 0,9~mm/h ele ainda cai devagar até 48 e 34~h). No (iii) o $f_{100,-6}$ até 9~mm/h tinha o
+    mínimo depois da chuva, entre 27 e 35~h, porque a água continuava descendo.
+  \item \textbf{Depois da chuva:} quando a chuva para, a superfície deixa de receber água, o ar sai e $p_a$ cai. O FS
+    do (i) sobe logo: no $f_{10,-4}$ e no $f_{50,-5}$, ele ganha 0,05 a 0,12 na primeira hora. Em 48~h, o $f_{50,-5}$
+    está em 1,51 no (i) e em 1,16 a 1,26 no (iii). No $f_{100,-6}$ o ar sai devagar ($p_a$ ainda de 22 a 32~kPa em 48~h,
+    de 3,6~mm/h para cima), e o FS do (i) continua abaixo do (iii).
+\end{itemize}
+
+\subsection{O FS mínimo e a Eq.~6 com ar}
+\IfFileExists{figs/fs_min_i.pdf}{%
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figs/fs_min_i.pdf}
+\caption{O FS mínimo (0 a 48~h) contra a intensidade nos modelos (i) (cheios) e (iii) (vazios), cada um com a sua Eq.~6
+ajustada (Tabela~\ref{tab:eq6i}).}\label{fig:fsmini}
+\end{figure}}{}
+
+\begin{table}[H]\centering\small
+\caption{A Eq.~6, $F_{s(min)} = A + B/\{1 + \exp[-(I_r - C)/D]\}$, ajustada a cada modelo (os parâmetros do (iii) são
+os da Tabela~\ref{tab:eq6}). $^\dagger$: $C$ fixo no valor do artigo, nos três modelos. $I_{r(ini)}$ e $I_{r(thr)}$:
+a mesma construção da Tabela~\ref{tab:eq6}.}\label{tab:eq6i}
+\resizebox{\textwidth}{!}{\input{tab/eq6_i.tex}}
+\end{table}
+
+\begin{table}[H]\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\caption{Cada rodada nos modelos (iii), (ii) e (i): o FS mínimo e a diferença entre (i) e (iii), o instante do mínimo no (i), $t_1$ (o FS cruza 1
+descendo; -- se não cruza), a maior $p_a$ do (i), a fração da chuva até 24~h que infiltrou e a hora em que a
+superfície começa a alagar.}\label{tab:modeloi}
+\resizebox{\textwidth}{!}{\input{tab/modelo_i.tex}}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{A forma da Eq.~6 continua valendo:} a sigmoide ajusta os pontos do (i) tão bem quanto os do (iii)
+    ($r^2 \ge 0{,}999$ nos três solos). O que muda são os parâmetros.
+  \item \textbf{O patamar de baixo, $A$,} sobe onde o (iii) satura o talude: de \ATresDez{} para \AUmDez{} no
+    $f_{10,-4}$ e de \ATresCinq{} para \AUmCinq{} no $f_{50,-5}$. O ar preso não deixa o solo saturar. No $f_{100,-6}$,
+    onde o nível não chega à superfície nem no (iii), $A$ cai de \ATresCem{} para \AUmCem: ali o ar comprimido levanta
+    $p_w$ em toda a zona molhada.
+  \item \textbf{A transição vai para chuvas menores e fica mais abrupta:} $I_{r(thr)}$ cai de \ThrTresDez{} para
+    \ThrUmDez~mm/h no $f_{10,-4}$ (de \ThrksTresDez{} para \ThrksUmDez~$k_s$), de \ThrTresCinq{} para \ThrUmCinq{}
+    (\ThrksTresCinq{} para \ThrksUmCinq~$k_s$) no $f_{50,-5}$ e de \ThrTresCem{} para \ThrUmCem{} (\ThrksTresCem{} para
+    \ThrksUmCem~$k_s$) no $f_{100,-6}$. $I_{r(ini)}$ cai de \IniTresDez{} para \IniUmDez, de \IniTresCinq{} para
+    \IniUmCinq{} e de \IniTresCem{} para \IniUmCem~mm/h. $|D|$, a largura da transição, cai de \DTresDez{} para
+    \DUmDez, de \DTresCinq{} para \DUmCinq{} e de \DTresCem{} para \DUmCem~mm/h.
+  \item \textbf{As curvas se cruzam} no $f_{10,-4}$ (perto de 100~mm/h) e no $f_{50,-5}$ (entre 45 e 54~mm/h). Abaixo
+    do cruzamento o ar baixa o FS mínimo; acima, sobe. No $f_{100,-6}$ elas não se cruzam: o ar baixa o FS mínimo em
+    todas as intensidades.
+  \item \textbf{As maiores quedas} são de \quedaCem{} no $f_{100,-6}$ a \quedaCemI~mm/h ($1{,}5\,k_s$: FS mínimo de
+    1,40 contra 1,77) e de \quedaCinq{} no $f_{50,-5}$ a \quedaCinqI~mm/h ($k_s/2$: 1,14 contra 1,48), as duas logo
+    abaixo da intensidade em que o (iii) começa a alagar a superfície. No $f_{50,-5}$ a 36~mm/h o (i) rompe ($t_1$ =
+    16,3~h) e o (iii) não (FS mínimo de 1,03).
+\end{itemize}
+
+\subsection{A deformação sem o ar: modelo (ii)}\label{sec:modeloii}
+O modelo (ii) é o (iii) com o esqueleto elástico acoplado ($E = 20$~MPa, $\nu = 0{,}3$, o mesmo do (i)), sem a fase de
+ar ($p_a = 0$). As \iiFeitos{} rodadas separam o que o (i) muda em duas partes: a deformação, (ii) $-$ (iii), e o ar,
+(i) $-$ (ii).
+
+\IfFileExists{figs/decomposicao.pdf}{%
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figs/decomposicao.pdf}
+\caption{A diferença de FS mínimo separada em deformação, (ii) $-$ (iii), e ar, (i) $-$ (ii), contra a intensidade em
+múltiplos de $k_s$.}\label{fig:decomp}
+\end{figure}}{}
+
+\begin{itemize}
+  \item \textbf{O FS em 0~h é o mesmo} (2,098): o estado geostático não muda as pressões.
+  \item \textbf{A deformação pesa pouco:} ela muda o FS mínimo de 0 a $+$\defMax{} (o maior no \defMaxSolo{} a
+    \defMaxI~mm/h). O esqueleto que se deforma guarda um pouco mais de água, e a poropressão sobe um pouco mais devagar.
+    Nas chuvas fortes do $f_{50,-5}$, em 24~h o (ii) ainda não chegou ao patamar saturado (0,86 a 0,88, contra 0,83); no
+    $f_{10,-4}$ a 360 e 900~mm/h ele chega ao mesmo 0,826, só uma a duas horas depois (9 a 10~h, contra 7 a 8~h).
+  \item \textbf{O ar explica quase tudo:} a diferença (i) $-$ (ii) vai de $-$\arMin{} (\arMinSolo{} a \arMinI~mm/h) a
+    $+$\arMax{} (\arMaxSolo{} a \arMaxI~mm/h), praticamente a mesma (i) $-$ (iii) da Tabela~\ref{tab:modeloi}.
+  \item \textbf{Na Eq.~6} (Tabela~\ref{tab:eq6i}) os parâmetros do (ii) ficam perto dos do (iii): $I_{r(thr)}$ de
+    \ThrksDoisDez, \ThrksDoisCinq{} e \ThrksDoisCem~$k_s$, contra \ThrksTresDez, \ThrksTresCinq{} e \ThrksTresCem. O
+    patamar $A$ do $f_{50,-5}$ sobe de \ATresCinq{} para \ADoisCinq{} porque, em 24~h, o (ii) ainda não saturou.
+  \item \textbf{Consequência:} a correção da Eq.~6 é do ar. Para ela, tanto faz tomar como referência o (iii) (o SEEP/W
+    do artigo) ou o (ii).
+\end{itemize}
+
+\subsection{O mecanismo: os campos de pressão}\label{sec:campos_i}
+\ifnum\nCamposI>0
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figs/campos_i.pdf}
+\caption{Os campos em 24~h, o instante do FS mínimo do (i): $p_w$ no (iii), $p_w$ no (i) e $p_a$ no (i), em quatro das
+seis rodadas que gravam campos. A linha grossa é $p_w = 0$; a tracejada, $s = p_a - p_w = 0$. No (iii) a zona saturada
+é $p_w \ge 0$; no (i) ela é $s \le 0$ (abaixo da tracejada, e em cinza no painel de $p_a$).}\label{fig:camposi}
+\end{figure}
+\fi
+
+Os números abaixo são de uma vertical sob a crista ($x = 20$~m), em 24~h:
+\begin{itemize}
+  \item \textbf{$f_{50,-5}$ a 36~mm/h, o ar levanta $p_w$:} no (i), $p_w > 0$ desde a superfície (0,3~kPa a 5~cm,
+    5~kPa a 2~m, 11~kPa a 5~m), mas o solo ainda tem de 8 a 32~kPa de sucção. É $p_a$, de 8~kPa na superfície a
+    50~kPa a 10~m, que empurra a água. No (iii), $p_w$ fica entre $-7$ e $-18$~kPa nos 8~m de cima. A poropressão sobe de
+    7~kPa (na superfície) a 28~kPa (a 5~m), e o FS cai de 1,03 para 0,94. É o mesmo efeito dos poços em que o nível
+    d'água sobe de repente numa chuva forte (o efeito Lisse): o ar preso entre a frente de umedecimento e o nível d'água
+    é comprimido e empurra a água.
+  \item \textbf{No (i), $p_w = 0$ deixa de marcar a zona saturada.} O limite da zona saturada é $s = 0$ (tracejada). No
+    $f_{50,-5}$ a 36~mm/h, a linha $p_w = 0$ já saiu pela crista em 24~h, mas o solo acima da tracejada ainda não está
+    saturado. Por isso as rodadas do (i) não são classificadas pelas categorias da Tabela~3: pela linha $p_w = 0$, o
+    $f_{50,-5}$ já seria I a 36~mm/h e o $f_{100,-6}$ seria III de 9~mm/h para cima, com o solo ainda com sucção.
+  \item \textbf{$f_{10,-4}$ a 900~mm/h, o ar segura a saturação:} no (iii) o talude está todo saturado, com percolação
+    ($p_w$ = 11~kPa a 2~m e 59~kPa a 10~m). No (i) o ar preso mantém de 2 a 5~kPa de sucção nos 10~m de cima, e $p_w$
+    fica menor (5,6 e 46~kPa). O FS fica em 0,89, contra 0,83. Entra menos água (12\,\% da chuva, contra 17\,\%).
+  \item \textbf{$f_{100,-6}$ a 9~mm/h:} no (i), $p_a$ de 10 a 31~kPa nos 5~m de cima, e $p_w$ de 4 a 20~kPa maior que no
+    (iii) ($-18$ contra $-35$~kPa a 2~m; $-37$ contra $-57$~kPa a 5~m). O FS cai de 1,55 para 1,28.
+  \item \textbf{$f_{10,-4}$ a 90~mm/h, o ar escapa:} $p_a$ fica abaixo de 3,5~kPa nos 6~m de cima, e $p_w$ é a do (iii) a
+    menos de 2~kPa. O FS é praticamente o mesmo (1,062 contra 1,073).
+  \item \textbf{A superfície de ruptura é a mesma:} nas seis rodadas, as malhas do fator em 24~h põem a banda no mesmo
+    lugar nos dois modelos. Ela sai na crista em $x$ = 27,3 a 27,9~m e passa de 2 a 4,5~m abaixo do meio da face. O ar
+    muda o FS pela pressão, não pelo mecanismo.
+\end{itemize}
+
+\subsection{Linhas de controle: $p_w$, a sua taxa de variação, $p_a$ e a saturação}\label{sec:perfis}
+Duas verticais de controle, uma sob a crista ($x = 20$~m) e outra no meio da face ($x = 35$~m), com $p_w$ contra a
+profundidade nos instantes em que as rodadas gravam o campo (0, 6, 12, 24 e 48~h). A taxa de variação é a média entre
+dois desses instantes, $[p_w(t_2) - p_w(t_1)]/(t_2 - t_1)$. Uma série de hora em hora num ponto exigiria gravar $p_w$
+em cada passo, o que as rodadas não fizeram.
+
+\ifnum\nPerfis>0
+\begin{figure}[H]\centering
+\includegraphics[width=0.92\textwidth]{figs/perfis_i.pdf}
+\caption{$p_w$ nas duas verticais de controle, nos modelos (i) (cheias) e (iii) (tracejadas), em 0, 6, 12, 24 e 48~h.}
+\label{fig:perfis}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=0.92\textwidth]{figs/taxa_i.pdf}
+\caption{A taxa média de variação de $p_w$ (kPa/h) nas mesmas verticais, entre os instantes gravados: 0--6, 6--12,
+12--24 e 24--48~h.}\label{fig:taxa}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figs/perfis_ar_i.pdf}
+\caption{Nas mesmas verticais e instantes: a pressão do ar no (i) e o grau de saturação nos dois modelos ((i) cheias,
+(iii) tracejadas). $S_w$ vem da curva de retenção com a sucção $s = p_a - p_w$ ($s = -p_w$ no (iii)):
+$S_w = 1/\ln(e + s/a)$ para $s > 0$ e 1 para $s \le 0$.}\label{fig:perfisar}
+\end{figure}
+\fi
+
+\begin{itemize}
+  \item \textbf{No (iii), $p_w$ só sobe onde a frente chega.} Abaixo dela, a taxa fica perto de zero. No $f_{50,-5}$ a
+    36~mm/h, sob a crista a 10~m, ela é 0,1~kPa/h de 0 a 6~h e 0,6~kPa/h de 6 a 12~h.
+  \item \textbf{No (i), $p_w$ sobe também à frente da frente,} porque o ar comprimido transmite a pressão: no mesmo
+    ponto, 1,5 e 3,8~kPa/h. No $f_{100,-6}$ a 9~mm/h, a 6~m, 0,6 e 0,9~kPa/h contra 0,3 e 0,3. Por isso no (i) toda a
+    coluna perde sucção ao mesmo tempo, e não só a camada molhada.
+  \item \textbf{Perto da superfície,} o (i) sobe mais depressa no começo ($f_{50,-5}$ a 36~mm/h, a 1~m sob a crista:
+    8,0 contra 6,5~kPa/h de 0 a 6~h) e depois quase para (0,4 contra 1,1 de 12 a 24~h). O ar já levou $p_w$ para
+    perto do valor em que a sucção que sobra segura a água.
+  \item \textbf{$f_{10,-4}$ a 900~mm/h:} no (iii) $p_w$ para de mudar depois de 12~h (o regime permanente saturado,
+    taxa zero de 12 a 24~h). No (i) ela continua subindo devagar (1 a 2~kPa/h abaixo de 6~m de 12 a 24~h), porque o
+    ar preso sai aos poucos.
+  \item \textbf{$f_{10,-4}$ a 90~mm/h:} as taxas dos dois modelos ficam a menos de 0,6~kPa/h uma da outra: o ar escapa.
+  \item \textbf{Mais pressão com menos água} (Fig.~\ref{fig:perfisar}, em 24~h): no (i) o solo fica \emph{menos}
+    saturado que no (iii) e, mesmo assim, com $p_w$ maior. No $f_{50,-5}$ a 36~mm/h, sob a crista, $S_w$ é 0,86, 0,83
+    e 0,83 a 1, 3 e 6~m, contra 0,94, 0,91 e 0,89 no (iii), com $p_a$ de 27, 37 e 45~kPa. No meio da face o (iii) já
+    está saturado ($S_w = 1$) até 10~m, e o (i) fica entre 0,87 e 0,90. No $f_{10,-4}$ a 900~mm/h o (iii) está todo
+    saturado, e o (i) fica com $S_w$ de 0,85 a 0,98 nos 10~m de cima. É o ar que ocupa os poros e não deixa a água
+    entrar, e é a sua pressão que empurra $p_w$ para cima.
+  \item \textbf{O perfil de $p_a$} cresce com a profundidade até perto da zona saturada: o ar sai pela superfície e
+    fica preso por baixo. Ele chega a 45--52~kPa a 6--10~m no $f_{50,-5}$ a 36~mm/h. No $f_{100,-6}$ a 9~mm/h o máximo
+    (cerca de 30~kPa) fica a 1--3~m, logo abaixo da frente, e cai mais fundo. No $f_{10,-4}$ a 90~mm/h, $p_a$ fica em
+    0 a 3~kPa nos 6~m de cima.
+  \item \textbf{Depois da chuva (24--48~h)} as taxas ficam negativas na parte de cima nos dois modelos (a drenagem). No
+    (i) a queda é um pouco maior, porque $p_a$ também cai.
+\end{itemize}
+
+\subsection{A duração da chuva}\label{sec:duracao}
+O artigo usa 24~h em todas as séries. Com a chuva constante desde $t = 0$, uma chuva de $D \le 24$~h tem a mesma
+história da de 24~h até $t = D$. Então o FS em $t = D$ das nossas rodadas é o FS no fim de uma chuva de duração $D$.
+Ele é um limite de cima do FS mínimo dessa chuva: o mínimo pode vir depois que ela para. Em 24~h, a diferença entre o
+FS no fim da chuva e o mínimo de 0 a 48~h é no máximo \durErro{} (no $f_{100,-6}$, onde a água continua descendo). As
+rodadas de 6 e 12~h da etapa 2 conferem a aproximação (Seção~\ref{sec:curtas}). Fora do $f_{100,-6}$ (iii), o FS no
+fim da chuva fica a até \eDErroOutrosTres{} do mínimo. No $f_{100,-6}$ (iii) o mínimo vem depois da chuva, e o erro
+chega a \eDErroTres. As chuvas de mais de 24~h precisam de rodadas novas; elas também estão na etapa 2
+(Seção~\ref{sec:eq6dur}).
+
+\IfFileExists{figs/duracao.pdf}{%
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figs/duracao.pdf}
+\caption{O FS no fim de chuvas de 3, 6, 12 e 24~h contra a intensidade (a Fig.~\ref{fig:fsmini} para outras
+durações), nos modelos (i) (cheios) e (iii) (vazios, tracejadas), cada curva com a sua Eq.~6.}\label{fig:duracao}
+\end{figure}}{}
+
+\begin{table}[H]\centering\small
+\caption{Os parâmetros da Eq.~6 ajustada ao FS no fim da chuva, para cada duração: o patamar de baixo $A$ e as
+intensidades de início e de limiar em múltiplos de $k_s$. Para 6 e 12~h, a Tabela~\ref{tab:etapa2eq6} dá o ajuste ao
+FS mínimo das rodadas de 6 e 12~h.}\label{tab:duracao}
+\input{tab/duracao.tex}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Chuva mais curta, curva para a direita e para cima:} é preciso mais intensidade para chegar ao
+    patamar, e o patamar fica mais alto (o talude não tem tempo de saturar).
+  \item \textbf{O efeito do ar aparece em todas as durações:} o limiar do (i) fica de 10 a 55\,\% abaixo do (iii) (Tabela~\ref{tab:duracao}).
+  \item \textbf{O cruzamento das curvas é coisa da chuva longa.} No $f_{50,-5}$, até 12~h o patamar do (i) fica
+    \emph{abaixo} do (iii), porque o (iii) ainda não saturou e o ar só levanta $p_w$. Só em 24~h, com o (iii)
+    saturado, o patamar do (i) passa para cima.
+  \item \textbf{Para a Eq.~6 corrigida,} os parâmetros passam a depender também de $D$: a curva é uma superfície
+    $F_{s}(I_r, D)$, e $A$ e $I_{r(thr)}$ caem com $D$ até o regime permanente. A etapa 2 mostra que $D$ entra junto
+    com $k_s$ e $a$, em $L_s = k_s D/\Delta\theta_0$ (Seção~\ref{sec:Ls}).
+\end{itemize}
+
+\subsection{Sem o limite de sucção inicial}\label{sec:semlimite}
+O artigo limita a sucção inicial a 75~kPa. Sem o limite, a sucção é hidrostática até a superfície: uns 50~kPa no pé,
+até 135~kPa no topo do domínio e cerca de 120~kPa sob a crista. Um teste no PC (opção \texttt{succao=}, FS em 0, 6, 12
+e 24~h, mesma malha e passo) em dois casos, nos dois modelos:
+
+\begin{table}[H]\centering\small
+\caption{O FS com e sem o limite de 75~kPa na sucção inicial, e a maior $p_a$ do (i) (kPa).}\label{tab:semlimite}
+\begin{tabular}{ll|cc|cc|cc}
+\toprule
+caso & $t$ (h) & \multicolumn{2}{c|}{(iii)} & \multicolumn{2}{c|}{(i)} & \multicolumn{2}{c}{maior $p_a$ (i)}\\
+ & & com limite & sem & com limite & sem & com limite & sem\\
+\midrule
+$f_{50,-5}$, 36~mm/h & 0 & 2,098 & 2,183 & 2,098 & 2,183 & 0 & 0\\
+ & 6 & 1,722 & 1,821 & 1,418 & 1,578 & 31 & 31\\
+ & 12 & 1,398 & 1,460 & 1,073 & 1,119 & 43 & 43\\
+ & 24 & 1,030 & 1,069 & 0,942 & 0,954 & 55 & 53\\
+\midrule
+$f_{100,-6}$, 9~mm/h & 0 & 2,098 & 2,183 & 2,098 & 2,183 & 0 & 0\\
+ & 6 & 1,976 & 2,065 & 1,833 & 1,950 & 28 & 28\\
+ & 12 & 1,856 & 1,956 & 1,550 & 1,743 & 32 & 32\\
+ & 24 & 1,555 & 1,678 & 1,278 & 1,356 & 37 & 38\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{O FS inicial sobe 0,085} (2,098 para 2,183): a resistência ganha $s\tan\phi'$ onde a sucção passa de
+    75~kPa, atrás da crista. Pouco, porque a superfície de ruptura passa perto da face, onde a sucção já era menor.
+  \item \textbf{A chuva age mais devagar:} o solo mais seco é menos permeável ($k_w = k_s\Theta^4$) e guarda mais
+    água antes de perder sucção. Em 24~h o FS sem limite fica 0,04 acima no $f_{50,-5}$ e 0,12 acima no $f_{100,-6}$
+    no (iii); no (i), 0,01 e 0,08.
+  \item \textbf{O efeito do ar fica igual ou maior:} a diferença (i) $-$ (iii) em 24~h vai de $-0{,}09$ para $-0{,}12$
+    no $f_{50,-5}$ e de $-0{,}28$ para $-0{,}32$ no $f_{100,-6}$. A maior $p_a$ praticamente não muda: ela depende do ar
+    que a frente comprime, não da sucção inicial.
+  \item \textbf{Na Eq.~6}, o patamar de cima sobe (o FS inicial) e a transição deve ir para intensidades um pouco
+    maiores. Nas chuvas que saturam o talude o patamar de baixo não muda, porque o regime permanente não depende do
+    estado inicial. Para reproduzir o artigo o limite fica; para a Eq.~6 com ar, o limite de sucção é mais um fator a
+    variar.
+\end{itemize}
+
+\subsection{Infiltração, alagamento e primeira passagem}
+\begin{itemize}
+  \item \textbf{Entra menos água} (Tabela~\ref{tab:modeloi}): o ar nos poros resiste à entrada da água. No $f_{50,-5}$
+    a 36~mm/h infiltram 59\,\% da chuva, contra 87\,\%; no $f_{100,-6}$ a 9~mm/h, 65\,\% contra 95\,\%. A superfície
+    alaga antes: às 4~h em vez de 12~h no $f_{50,-5}$ a 36~mm/h, e às 4~h em vez de 11~h no $f_{100,-6}$ a 9~mm/h. O
+    $f_{50,-5}$ a 18~mm/h e o $f_{100,-6}$ a 3,6~mm/h alagam no (i) e não no (iii).
+  \item \textbf{Mesmo assim, $p_w$ sobe mais:} a linha $p_w = 0$ em 24~h fica mais alta no (i) no $f_{50,-5}$ e no
+    $f_{100,-6}$ (no $f_{100,-6}$ a 9~mm/h ela chega ao pé, 4~m acima do (iii)). É a pressão do ar, não mais água.
+  \item \textbf{$t_1$:} no $f_{50,-5}$, de 45 a 180~mm/h, o ar adianta a ruptura em 4 a 7~h ($t_1$ = 14,2 a 15,2~h,
+    contra 18,1 a 21,9~h), mesmo de 54~mm/h para cima, onde o FS mínimo do (i) é maior. A 36~mm/h o (i) rompe em
+    16,3~h e o (iii) não rompe. No $f_{10,-4}$ o ar adianta a ruptura a 180~mm/h (8,9
+    contra 10,6~h) e a atrasa a 360 e 900~mm/h (8,7 contra 5,3 a 5,8~h).
+  \item \textbf{A volta:} no (i) o FS volta acima de 1 cerca de 1~h depois do fim da chuva (25~h), contra 26,6~h no
+    $f_{10,-4}$ e 29 a 32~h no $f_{50,-5}$ no (iii).
+  \item \textbf{Consequência:} com ar, o FS mínimo e $t_1$ contam histórias diferentes. O FS mínimo pode subir enquanto
+    $t_1$ adianta. A Eq.~6 corrigida precisa escolher o alvo: o FS mínimo, como no artigo, ou $t_1$, que é o que importa
+    para um alerta.
+\end{itemize}
+
+\paragraph{Custo.} Cada rodada do (i) levou de \iCustoMin{} a \iCustoMax~min no fermi (média \iCustoMedio~min). O
+transiente custa \iTransRazao{} vezes o do (iii) (\iTrans{} contra \iiiTrans~min em média, os mesmos 480 passos), e o FS
+\iFator~s por análise. As \iLeva{} rodadas da primeira leva, em 4 nós, levaram \iCampanha~min (os números acima são
+delas); a do $f_{100,-6}$ a 5,4~mm/h rodou depois, sozinha num nó com 12 threads, em \iRefeita~min. Cada rodada do (ii)
+levou de \iiCustoMin{} a \iiCustoMax~min (média \iiCustoMedio~min), com \iiTrans~min de transiente, quase o mesmo do
+(i): o custo a mais vem do acoplamento com o esqueleto, não do ar. As 28 rodadas do (ii) levaram \iiCampanha~min (o
+quarto nó só entrou depois de 27~min, quando o $f_{100,-6}$ a 5,4~mm/h do (i) terminou).
+
+\subsection{Para a Eq.~6 corrigida}\label{sec:eq6ar}
+O que as \iFeitos{} rodadas do (i) dizem para a proposta:
+\begin{enumerate}
+  \item \textbf{A forma fica.} A Eq.~6 corrigida pode manter a sigmoide e mudar os parâmetros
+    (Seção~\ref{sec:eqc}).
+  \item \textbf{O ar pesa mais nos solos menos permeáveis e de maior entrada de ar.} Em múltiplos de $k_s$, a transição
+    quase não muda no $f_{10,-4}$ ($I_{r(thr)}$ de \ThrksTresDez{} para \ThrksUmDez~$k_s$), cai à metade no $f_{50,-5}$
+    (de \ThrksTresCinq{} para \ThrksUmCinq) e cerca de 40\,\% no $f_{100,-6}$ (de \ThrksTresCem{} para \ThrksUmCem). No $f_{10,-4}$ ($a = 10$~kPa), a camada de cima seca o bastante para deixar o
+    ar sair. No $f_{100,-6}$ ($a = 100$~kPa), o solo fica quase saturado mesmo com sucção, a permeabilidade ao ar fica
+    baixa, e $p_a$ sobe já com $k_s/10$.
+  \item \textbf{O patamar de baixo muda para lados opostos:} sobe quando o (iii) satura o talude ($f_{10,-4}$ e
+    $f_{50,-5}$: o ar preso limita a saturação) e cai quando não satura ($f_{100,-6}$: o ar levanta $p_w$ na zona
+    molhada).
+  \item \textbf{Os três solos não separam $a$ de $k_s$:} $a$ = 10, 50 e 100~kPa vêm junto com $k_s = 10^{-4}$, $10^{-5}$
+    e $10^{-6}$~m/s. A etapa 2 rodou os 6 solos que faltavam na grade $3 \times 3$ (Seção~\ref{sec:solos}): $k_s$
+    decide se o talude satura, e $a$ entra pelo déficit de umidade inicial. Com $a \ge 50$~kPa, os parâmetros da Eq.~6
+    caem em curvas de $L_s = k_s D/\Delta\theta_0$ (Seção~\ref{sec:Ls}).
+  \item \textbf{As conferências:}
+    \begin{itemize}
+      \item o modelo (ii), acoplado com o ar passivo, mostrou que a deformação pesa pouco (até \defMax,
+        Seção~\ref{sec:modeloii}): a correção é do ar;
+      \item o piso de $k_{ra}$ ($10^{-4}$) entra onde o solo fica quase saturado, como na camada de cima nas chuvas
+        fortes, e pode mudar quanto ar sai por ali e, com isso, o patamar $A$. O teste da etapa 2 (Seção~\ref{sec:kra})
+        mostra que $10^{-4}$ basta: com $10^{-5}$ o FS mínimo muda no máximo \eDKraCinco.
+    \end{itemize}
+\end{enumerate}
+
+\section{Etapa 2: o piso de \texorpdfstring{$k_{ra}$}{kra}, a duração da chuva e os solos que separam
+\texorpdfstring{$a$}{a} de \texorpdfstring{$k_s$}{ks}}\label{sec:etapa2}
+A etapa 2 rodou no fermi \eDTotal{} rodadas, e todas terminaram sem erro (\eDFeitas{} de \eDTotal):
+\begin{itemize}
+  \item o teste do piso de $k_{ra}$: 8 rodadas;
+  \item as chuvas de 6, 12, 48, 72 e 144~h nos 28 casos, nos modelos (iii) e (i), com o FS de hora em hora até 24~h
+  depois do fim da chuva: 280 rodadas;
+  \item os 6 solos que faltavam na grade $a$ = 10, 50 e 100~kPa $\times$ $k_s = 10^{-4}$, $10^{-5}$ e $10^{-6}$~m/s
+  (os 3 da diagonal são os do artigo), cada um com 10 intensidades de 0,025 a 10~$k_s$, nos dois modelos, com a chuva
+  de 24~h: 120 rodadas.
+\end{itemize}
+A campanha levou \eCHoras~h em \eCNos{} nós, com 7 rodadas de 3 threads por nó. Em média, uma rodada levou de
+\eCMediaSeisTres~min (chuva de 6~h, (iii)) a \eCMediaCentoUm~min (144~h, (i)). As dos solos novos levaram
+\eCMediaSTres~min no (iii) e \eCMediaSUm~min no (i). As figuras e as tabelas vêm do \texttt{etapa2.py}.
+
+\subsection{O piso de \texorpdfstring{$k_{ra}$}{kra}}\label{sec:kra}
+No modelo (i), $k_{ra} = (1 - S_e)^2(1 - S_e^{5/3})$ tem o piso $10^{-4}$. O piso entra onde o solo fica quase
+saturado: a camada de cima nas chuvas fortes e a zona abaixo do nível d'água. Quatro casos rodaram também com
+$10^{-3}$ e $10^{-5}$ (Tabela~\ref{tab:kra}):
+\begin{itemize}
+  \item \textbf{Com $10^{-5}$} o FS mínimo muda no máximo \eDKraCinco. O piso de $10^{-4}$ já é pequeno o bastante.
+  \item \textbf{Com $10^{-3}$} o ar escapa mais pela camada saturada, e os dois efeitos do ar diminuem. A queda das
+  chuvas médias fica menor: no $f_{50,-5}$ a 18~mm/h o FS sobe 0,009. A proteção das fortes também: no $f_{50,-5}$ a
+  180~mm/h o FS cai 0,005. A maior mudança é \eDKraTres.
+\end{itemize}
+
+\IfFileExists{tab/etapa2_kra.tex}{%
+\begin{table}[H]\centering\small
+\caption{O FS mínimo (0--48~h) do modelo (i) com três pisos de $k_{ra}$, e as diferenças para o piso usado
+($10^{-4}$).}\label{tab:kra}
+\input{tab/etapa2_kra.tex}
+\end{table}}{}
+
+\subsection{As chuvas curtas e o FS no fim da chuva}\label{sec:curtas}
+A Seção~\ref{sec:duracao} usou o FS em $t = D$ da rodada de 24~h no lugar do FS mínimo de uma chuva de $D$ horas. As
+rodadas de 6 e 12~h conferem essa aproximação (Figs.~\ref{fig:fstD6} e~\ref{fig:fstD12}):
+\begin{itemize}
+  \item \textbf{A história é a mesma.} Até $t = D$, o FS da rodada de $D$ horas \eDHist.
+  \item \textbf{Fora do $f_{100,-6}$, a aproximação vale.} O FS no fim da chuva fica a até \eDErroOutrosTres{} do
+  mínimo no (iii) e a até \eDErroOutrosUm{} no (i). Nos ajustes da Eq.~6, fora do $f_{100,-6}$ (iii), $A$ muda no
+  máximo \eDFimDA{} e $I_{r(thr)}$ no máximo \eDFimDThr\,\%.
+  \item \textbf{No $f_{100,-6}$ (iii), o mínimo vem depois da chuva.} A água continua descendo até a superfície de
+  ruptura, e o mínimo vem de 6 a 24~h depois que a chuva para. O maior erro é \eDErroTres{} (\eDErroCasoTres). Na Eq.~6 com
+  6~h, $A$ vai de \eDFimACemTresSeis{} (FS no fim da chuva) para \eDACemTresSeis{} (FS mínimo), e $I_{r(thr)}/k_s$ de
+  \eDFimThrCemTresSeis{} para \eDThrCemTresSeis. Com 12~h, $I_{r(thr)}/k_s$ vai de \eDFimThrCemTresDoze{} para
+  \eDThrCemTresDoze.
+  \item \textbf{No (i), nas chuvas médias e fortes, o FS volta a subir logo que a chuva para}, porque a $p_a$ cai.
+  O maior erro do (i), \eDErroUm{} (\eDErroCasoUm), é de uma chuva fraca do $f_{100,-6}$: nela o FS ainda desce
+  devagar no fim da janela.
+  \item \textbf{A janela de $D + 24$~h basta.} Em \eDJanela{} rodadas, todas de chuvas fracas do \eDJanelaSolos, o
+  mínimo cai na última hora. Mas ali o FS descia no máximo \eDJanelaTaxa{} por hora.
+\end{itemize}
+
+\IfFileExists{figs/etapa2_fs_tempo_D6.pdf}{%
+\begin{figure}[p]\centering
+\includegraphics[width=\textwidth]{figs/etapa2_fs_tempo_D6.pdf}
+\caption{O FS e a maior pressão do ar ao longo do tempo, chuva de 6~h (linha vertical: o fim da chuva), nas 7
+intensidades da Fig.~5 do artigo. Linhas cheias: modelo (i); tracejadas: modelo (iii).}\label{fig:fstD6}
+\end{figure}}{}
+
+\IfFileExists{figs/etapa2_fs_tempo_D12.pdf}{%
+\begin{figure}[p]\centering
+\includegraphics[width=\textwidth]{figs/etapa2_fs_tempo_D12.pdf}
+\caption{Como a Fig.~\ref{fig:fstD6}, chuva de 12~h.}\label{fig:fstD12}
+\end{figure}}{}
+
+\subsection{O FS no tempo nas chuvas de 48, 72 e 144~h}
+As Figs.~\ref{fig:fstD48} a~\ref{fig:fstD144} repetem a Fig.~\ref{fig:fsi} para as chuvas longas, com as mesmas 7
+intensidades da Fig.~5 do artigo.
+\begin{itemize}
+  \item \textbf{$f_{10,-4}$: o ar escapa.} Na chuva mais forte (900~mm/h), a maior $p_a$ chega a
+  \eDPaPicoDezCento~kPa por volta de 26~h. No fim da chuva ela já caiu para \eDPaFimDezSetenta~kPa (72~h) e
+  \eDPaFimDezCento~kPa (144~h). O FS do (i) desce junto até o patamar saturado: o patamar de baixo da Eq.~6 vai de
+  \eDADezUmVinte{} (24~h) a \eDADezUmCento{} (144~h), contra \eDADezTresCento{} no (iii). Nas chuvas fracas os dois
+  modelos coincidem, e o FS continua descendo devagar enquanto chove.
+  \item \textbf{$f_{50,-5}$: o ar fica preso.} A $p_a$ continua subindo durante a chuva: no fim, a 180~mm/h, ela está
+  em \eDPaFimCinqSetenta~kPa (72~h) e \eDPaFimCinqCento~kPa (144~h). Nas chuvas fortes o (i) fica acima do (iii) mesmo
+  em 144~h (\eDACinqUmCento{} contra \eDACinqTresCento). Nas intermediárias o (i) fica abaixo durante a chuva inteira:
+  a 9~mm/h e 72~h, o FS mínimo é \eDFsCinqNoveSetUm{} no (i) e \eDFsCinqNoveSetTres{} no (iii).
+  \item \textbf{$f_{100,-6}$: o (iii) só satura com a chuva longa.} O patamar de baixo do (iii) vai de
+  \eDACemTresVinte{} (24~h) a \eDACemTresSetenta{} (72~h) e \eDACemTresCento{} (144~h): só aí o talude satura. No (i) a
+  $p_a$ chega a \eDPaFimCemCento~kPa em 144~h, e o patamar vai de \eDACemUmVinte{} a \eDACemUmCento. Em 144~h o (i)
+  fica acima do (iii) nas chuvas fortes e abaixo nas fracas.
+  \item \textbf{Depois que a chuva para}, o FS volta a subir nos dois modelos, e a $p_a$ cai: depressa no
+  $f_{10,-4}$ e no $f_{50,-5}$, devagar no $f_{100,-6}$.
+\end{itemize}
+
+\IfFileExists{figs/etapa2_fs_tempo_D48.pdf}{%
+\begin{figure}[p]\centering
+\includegraphics[width=\textwidth]{figs/etapa2_fs_tempo_D48.pdf}
+\caption{Como a Fig.~\ref{fig:fstD6}, chuva de 48~h.}\label{fig:fstD48}
+\end{figure}}{}
+
+\IfFileExists{figs/etapa2_fs_tempo_D72.pdf}{%
+\begin{figure}[p]\centering
+\includegraphics[width=\textwidth]{figs/etapa2_fs_tempo_D72.pdf}
+\caption{Como a Fig.~\ref{fig:fstD6}, chuva de 72~h.}\label{fig:fstD72}
+\end{figure}}{}
+
+\IfFileExists{figs/etapa2_fs_tempo_D144.pdf}{%
+\begin{figure}[p]\centering
+\includegraphics[width=\textwidth]{figs/etapa2_fs_tempo_D144.pdf}
+\caption{Como a Fig.~\ref{fig:fstD6}, chuva de 144~h.}\label{fig:fstD144}
+\end{figure}}{}
+
+\subsection{O FS mínimo e a Eq.~6 contra a duração}\label{sec:eq6dur}
+A Fig.~\ref{fig:etapa2dur} mostra o FS mínimo (de 0 a $D + 24$~h) contra a intensidade nas chuvas de 6 a 144~h, com a
+Eq.~6 ajustada a cada série. A Fig.~\ref{fig:etapa2eq6} e a Tabela~\ref{tab:etapa2eq6} dão os parâmetros.
+\begin{itemize}
+  \item \textbf{A Eq.~6 vale em todas as durações} ($R^2 \ge \eDRdoisMin$). Com 24~h, o ajuste do (iii) no
+  $f_{50,-5}$ dá $A = 0{,}827$, $B = 1{,}82$, $C = 10{,}5$ e $D = -12{,}8$. O artigo dá 0,82, 1,83, 10,7 e $-13{,}1$.
+  \item \textbf{Quanto mais longa a chuva, menor a intensidade da transição.} No (iii), $I_{r(thr)}/k_s$ vai, de 6 a
+  144~h:
+  \begin{itemize}
+    \item no $f_{50,-5}$: \eDThrCinqTresSeis{} (6~h), \eDThrCinqTresDoze{} (12~h), \eDThrCinqTresVinte{} (24~h),
+    \eDThrCinqTresQuarenta{} (48~h), \eDThrCinqTresSetenta{} (72~h) e \eDThrCinqTresCento{} (144~h);
+    \item no $f_{100,-6}$: de \eDThrCemTresSeis{} a \eDThrCemTresCento;
+    \item no $f_{10,-4}$: de \eDThrDezTresSeis{} a \eDThrDezTresCento. Depois de 48~h ele quase não muda, porque o solo
+    muito permeável chega logo ao regime permanente.
+  \end{itemize}
+  \item \textbf{O patamar de baixo do (iii) é o saturado quando a chuva dura o bastante:} a partir de 12~h no
+  $f_{10,-4}$ ($A$ = \eDADezTresDoze), de 24~h no $f_{50,-5}$ e só com 144~h no $f_{100,-6}$. Antes disso ele fica
+  acima: no $f_{50,-5}$, \eDACinqTresSeis{} com 6~h e \eDACinqTresDoze{} com 12~h; no $f_{100,-6}$, de
+  \eDACemTresSeis{} (6~h) a \eDACemTresSetenta{} (72~h).
+  \item \textbf{No (i) a transição também desce, abaixo da do (iii)} (no $f_{10,-4}$, de 48~h em diante, as duas
+  coincidem). $I_{r(thr)}/k_s$ vai de
+  \eDThrCinqUmSeis{} a \eDThrCinqUmCento{} no $f_{50,-5}$, de \eDThrCemUmSeis{} a \eDThrCemUmCento{} no $f_{100,-6}$
+  e de \eDThrDezUmSeis{} a \eDThrDezUmCento{} no $f_{10,-4}$. A distância para o (iii) diminui com a duração: no
+  $f_{50,-5}$ em 144~h ela é de 0,04~$k_s$.
+  \item \textbf{O patamar de baixo do (i) fica abaixo do (iii) enquanto o (iii) não satura e acima depois.} Com 6~h, ele
+  é \eDACinqUmSeis{} contra \eDACinqTresSeis{} no $f_{50,-5}$ e \eDACemUmSeis{} contra \eDACemTresSeis{} no
+  $f_{100,-6}$. Com a chuva longa ele desce em direção ao valor saturado: \eDADezUmCento{} ($f_{10,-4}$), \eDACinqUmCento{}
+  ($f_{50,-5}$) e \eDACemUmCento{} ($f_{100,-6}$) em 144~h. O ar preso atrasa a saturação, mas não a impede.
+  A exceção é o $f_{10,-4}$ com 6~h: o (i) já fica acima (\eDADezUmSeis{} contra \eDADezTresSeis) com o (iii) ainda
+  sem saturar. A Seção~\ref{sec:Ls} volta a esse solo.
+\end{itemize}
+
+\IfFileExists{figs/etapa2_duracao.pdf}{%
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figs/etapa2_duracao.pdf}
+\caption{O FS mínimo contra a intensidade nas chuvas de 6 a 144~h (do claro ao escuro), com a Eq.~6 ajustada a cada
+série; em cima, o modelo (iii); embaixo, o (i). A chuva de 24~h é a das Seções~\ref{sec:fsmin} e~\ref{sec:ar}; a linha
+vertical é $k_s$.}
+\label{fig:etapa2dur}
+\end{figure}}{}
+
+\IfFileExists{figs/etapa2_eq6.pdf}{%
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figs/etapa2_eq6.pdf}
+\caption{Os parâmetros da Eq.~6 contra a duração da chuva: o patamar de baixo $A$ e a intensidade de limiar
+$I_{r(thr)}$ em múltiplos de $k_s$ (cheios: (iii); vazados: (i)).}\label{fig:etapa2eq6}
+\end{figure}}{}
+
+\IfFileExists{tab/etapa2_eq6.tex}{%
+\begin{table}[p]\centering\footnotesize
+\caption{A Eq.~6 ajustada ao FS mínimo (de 0 a $D + 24$~h) para cada solo, modelo e duração $D$ da chuva ($D_{eq}$ é o
+parâmetro $D$ da Eq.~6), e as intensidades de início e de limiar em múltiplos de $k_s$. No $f_{10,-4}$, $C$ fica fixo
+em $-118$, como na Seção~\ref{sec:fsmin}.}\label{tab:etapa2eq6}
+\input{tab/etapa2_eq6.tex}
+\end{table}}{}
+
+\subsection{Os 9 solos: \texorpdfstring{$a$}{a} e \texorpdfstring{$k_s$}{ks} separados}\label{sec:solos}
+Nos três solos do artigo, $a$ e $k_s$ andam juntos ($a$ = 10, 50 e 100~kPa com $k_s = 10^{-4}$, $10^{-5}$ e
+$10^{-6}$~m/s). Os 6 solos novos completam a grade $3 \times 3$. Cada um tem as mesmas 10 intensidades em múltiplos
+de $k_s$ (0,025 a 10~$k_s$) e a chuva de 24~h. A Fig.~\ref{fig:etapa2solos} mostra o FS mínimo dos 9 solos nos dois
+modelos, e a Tabela~\ref{tab:etapa2solos} dá a Eq.~6 de cada um ($R^2 \ge \eSRdoisMin$). Nos dois solos novos com $k_s =
+10^{-4}$~m/s, $C$ também fica fixo em $-118$~mm/h, como no $f_{10,-4}$.
+\begin{itemize}
+  \item \textbf{$k_s$ decide se o talude satura em 24~h.} Com $10^{-4}$~m/s os três saturam: o patamar do (iii) é o
+  saturado, e as três curvas em $I_r/k_s$ quase coincidem ($I_{r(thr)}/k_s$ = \eSThrDezQuatroTres, \eSThrCinqQuatroTres{}
+  e \eSThrCemQuatroTres). Com $10^{-6}$~m/s nenhum satura: $A$ fica entre \eSACemSeisTres{} e \eSADezSeisTres.
+  \item \textbf{Com o mesmo $k_s$, quanto maior o $a$, menor o FS.} Com $10^{-6}$~m/s, $A$ do (iii) é
+  \eSADezSeisTres, \eSACinqSeisTres{} e \eSACemSeisTres{} para $a$ = 10, 50 e 100~kPa. Com $10^{-5}$~m/s, é
+  \eSADezCincoTres, \eSACinqCincoTres{} e \eSACemCincoTres: o de 10~kPa não satura. O $a$ fixa o quanto o solo está
+  seco no início. Com a sucção de 75~kPa, o déficit de umidade $\Delta\theta_0 = \theta_s[1 - \Theta(75~\text{kPa})]$
+  é \eSDtetaDez, \eSDtetaCinq{} e \eSDtetaCem, e $k_w$ é \eSKwDez, \eSKwCinq{} e \eSKwCem\,\% de $k_s$. O solo de $a$
+  maior começa mais úmido e mais permeável, e precisa de menos água para saturar.
+  \item \textbf{O ar pesa mais com $a$ grande e $k_s$ médio ou pequeno.} A maior queda do FS mínimo, (i) $-$ (iii), é:
+  \begin{itemize}
+    \item com $a$ = 100~kPa: \eSQuedaCemQuatro, \eSQuedaCemCinco{} e \eSQuedaCemSeis{} para $k_s = 10^{-4}$, $10^{-5}$
+    e $10^{-6}$~m/s;
+    \item com $a$ = 50~kPa: \eSQuedaCinqQuatro, \eSQuedaCinqCinco{} e \eSQuedaCinqSeis;
+    \item com $a$ = 10~kPa: \eSQuedaDezQuatro, \eSQuedaDezCinco{} e \eSQuedaDezSeis.
+  \end{itemize}
+  Com $k_s = 10^{-4}$~m/s o ar quase não pesa, mesmo com $p_a$ de \eSPaDezQuatro{} a \eSPaCemQuatro~kPa: a água
+  entra depressa e o talude satura de qualquer jeito. Com $a$ = 10~kPa e $10^{-6}$~m/s, a $p_a$ não passa de
+  \eSPaDezSeis~kPa: o solo seco deixa o ar sair, e a frente fica rasa.
+  \item \textbf{O patamar do (i) muda de lado como nos três solos do artigo.} Ele fica acima do (iii) onde o (iii)
+  satura ($k_s = 10^{-4}$~m/s, e $10^{-5}$~m/s com $a \ge 50$~kPa) e abaixo onde não satura ($10^{-6}$~m/s). A exceção
+  é de novo o $a$ = 10~kPa: com $10^{-5}$~m/s o (i) fica um pouco acima (\eSADezCincoUm{} contra \eSADezCincoTres)
+  sem que o (iii) sature.
+\end{itemize}
+
+\IfFileExists{figs/etapa2_solos.pdf}{%
+\begin{figure}[p]\centering
+\includegraphics[width=\textwidth]{figs/etapa2_solos.pdf}
+\caption{O FS mínimo (0 a 48~h, chuva de 24~h) contra $I_r/k_s$ nos 9 solos da grade $a \times k_s$: linhas cheias,
+modelo (i); tracejadas, (iii); cada curva com a sua Eq.~6. Na diagonal estão os solos do artigo. $L_s$ é a variável da
+Seção~\ref{sec:Ls}.}\label{fig:etapa2solos}
+\end{figure}}{}
+
+\IfFileExists{tab/etapa2_solos.tex}{%
+\begin{table}[H]\centering\footnotesize
+\caption{Os 9 solos (chuva de 24~h): o déficit inicial $\Delta\theta_0$, $L_s = k_s D/\Delta\theta_0$, o patamar de
+baixo $A$ e a intensidade de limiar da Eq.~6 nos dois modelos, a maior queda e a maior subida do FS mínimo do (i) em
+relação ao (iii), nas mesmas intensidades (entre parênteses, o $I_r/k_s$ da queda), e a maior $p_a$ do (i).}
+\label{tab:etapa2solos}
+\resizebox{\textwidth}{!}{\input{tab/etapa2_solos.tex}}
+\end{table}}{}
+
+\subsection{Uma variável para a Eq.~6: \texorpdfstring{$L_s = k_s D/\Delta\theta_0$}{Ls = ks D / dtheta0}}
+\label{sec:Ls}
+A duração $D$, o $k_s$ e o $a$ entram juntos na grandeza
+\[
+L_s = \frac{k_s\,D}{\Delta\theta_0}\quad(\text{m}).
+\]
+$L_s$ é a profundidade que a água saturaria se entrasse à taxa $k_s$ durante a chuva inteira e enchesse o déficit
+inicial $\Delta\theta_0$. Nas chuvas fortes, $k_s$ é mais ou menos a taxa máxima de infiltração. A
+Fig.~\ref{fig:etapa2colapso} põe contra $L_s$ os parâmetros de todos os ajustes: os 3 solos do artigo nas 6 durações e
+os 6 solos novos com 24~h, 24 por modelo.
+\begin{itemize}
+  \item \textbf{No (iii), com $a \ge 50$~kPa, $A$ e $I_{r(thr)}/k_s$ caem numa curva só.} Solos diferentes com
+  durações diferentes dão o mesmo $A$ quando têm o mesmo $L_s$. $A$ cai de 1,82 ($L_s$ = 0,24~m) para o patamar
+  saturado. Ele ainda é 1,13 com $L_s$ = \eLNaoSat~m e já é o saturado a partir de \eLSat~m.
+  \item \textbf{$I_{r(thr)}/k_s$ segue uma lei de potência} até $L_s \approx 20$~m:
+  $I_{r(thr)}/k_s \approx \eLcTres\,L_s^{-\eLmTres}$ no (iii) e $\eLcUm\,L_s^{-\eLmUm}$ no (i) ($L_s$ em metros; 13
+  pontos em cada modelo, a até \eLerroTres\,\% e \eLerroUm\,\%). Depois ela para em 0,36 a 0,40: é o regime
+  permanente. Com o mesmo $L_s$, o ar baixa o limiar para cerca de \eLRazao{} do valor do (iii).
+  \item \textbf{O efeito do ar no patamar muda de sinal onde o (iii) satura.} Com $a \ge 50$~kPa, $A$(i) $-$
+  $A$(iii) é negativo, até \eLDANeg, enquanto $L_s \le \eLNegMax$~m: o (iii) ainda não saturou, e o ar só levanta
+  $p_w$. Ele é positivo, até \eLDAPos, a partir de $L_s = \eLPosMin$~m: o ar preso segura a saturação. Com $L_s$ acima
+  de 100~m ele vai a zero, porque o ar acaba saindo.
+  \item \textbf{O $a$ = 10~kPa foge da curva.} Com $L_s$ pequeno, o $A$ dele fica até \eLDezDesv{} acima do dos outros
+  solos com o mesmo $L_s$ ($k_s = 10^{-6}$~m/s com 24~h e o $f_{10,-4}$ com 6~h). No regime permanente, o
+  $I_{r(thr)}/k_s$ dele para em 0,29, e não em 0,36 a 0,40. É o solo que começa mais seco: a 75~kPa, $k_w$ é só \eSKwDez\,\%
+  de $k_s$. Pelo que se vê, entra menos água do que $L_s$ diz. Falta uma segunda variável para ele.
+\end{itemize}
+Para a Eq.~6 corrigida, isso quer dizer escrever os parâmetros como funções de $L_s$. A curva de cada chuva continua
+sendo uma sigmoide em $I_r$, o $a$ e o $D$ entram por $L_s$, e o ar muda o limiar e o lado do patamar. A
+Seção~\ref{sec:eqc} faz isso.
+
+\IfFileExists{figs/etapa2_colapso.pdf}{%
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figs/etapa2_colapso.pdf}
+\caption{Os parâmetros da Eq.~6 de todos os ajustes (os 3 solos do artigo nas 6 durações, ligados por linhas, e os 6
+solos novos com 24~h) contra $L_s = k_s D/\Delta\theta_0$: o patamar de baixo $A$ (pontilhada: o saturado), a
+intensidade de limiar em múltiplos de $k_s$ (pontilhadas: as leis de potência do (iii) e do (i)) e a diferença entre
+os patamares dos dois modelos. A forma do ponto dá o $a$, a cor dá o $k_s$; cheios: (iii); vazados: (i).}
+\label{fig:etapa2colapso}
+\end{figure}}{}
+
+\subsection{As equações corrigidas: o FS mínimo e o instante em que o FS chega a 1}\label{sec:eqc}
+A Seção~\ref{sec:Ls} mostra que os parâmetros da Eq.~6 dependem do solo e da duração da chuva por $L_s$. Aqui isso
+vira duas equações, uma para cada pergunta:
+\begin{itemize}
+  \item quanto o FS cai numa chuva de intensidade $I_r$ e duração $D$: o FS mínimo, como na Eq.~6 do artigo;
+  \item quando o FS chega a 1: $t_1$, o primeiro instante com FS $\le 1$.
+\end{itemize}
+As duas usam $x = I_r/k_s$ e $L_s = k_s D/\Delta\theta_0$, e dois FS do talude, tirados das rodadas: $F_0 = \eqFzero$,
+o FS inicial, e $A_s = \eqAs$, o FS do talude saturado (o patamar das chuvas fortes e longas). $F_0$ é o mesmo nos 9
+solos: com $\chi = 1$ e a mesma sucção inicial, a resistência não depende da curva de retenção. Cada modelo do ar tem
+as suas constantes (Tabela~\ref{tab:eqcconst}), ajustadas por mínimos quadrados às rodadas com $a \ge 50$~kPa. O $a$ =
+10~kPa fica fora (Seção~\ref{sec:Ls}). Tudo sai do \texttt{eq\_corrigidas.py}.
+
+\paragraph{1. O FS mínimo.} É uma sigmoide em $I_r$, como a Eq.~6, mas com os parâmetros escritos em função de $L_s$:
+\begin{equation}\label{eq:fsmin}
+FS_{min} = A + (F_0 - A)\,\exp\!\left[-\left(\frac{x}{x_s}\right)^{q}\right],
+\end{equation}
+com
+\begin{align}
+A &= A_s + (F_0 - A_s)\,\frac{\left[1 - (L_s/L_{sat})^{k}\right]_+}{1 + (L_s/L_1)^{r}}\ \ \text{no (iii)},\qquad
+A = A_s + \frac{F_0 - A_s}{1 + (L_s/L_1)^{r}}\ \ \text{no (i)},\label{eq:fsminA}\\
+x_s &= x_\infty + b\,L_s^{-m}\,e^{-L_s/L_x},\qquad q = q_0 + q_1 \ln L_s,\label{eq:fsminxs}
+\end{align}
+com $L_s$, $L_1$, $L_{sat}$ e $L_x$ em metros e $[\,y\,]_+ = \max(y, 0)$. Fora da faixa das rodadas
+($0{,}24 \le L_s \le 202$~m), $x_s$ e $q$ ficam no valor da ponta.
+\begin{itemize}
+  \item \textbf{$A$ é o patamar de baixo}, o FS das chuvas fortes. Ele cai de $F_0$ (com $L_s \to 0$) para $A_s$. No
+  (iii), o fator $[1 - (L_s/L_{sat})^k]_+$ faz o joelho: o talude satura em $L_s = L_{sat}$ = \eqLsatTres~m. No (i) não
+  há joelho, porque o ar preso segura a saturação, e $A$ só tende a $A_s$. Na Fig.~\ref{fig:eqcfuncoes}, à esquerda,
+  as linhas finas são o FS de hora em hora das chuvas mais fortes de cada solo, contra o $L_s$ de cada instante. Com $a
+  \ge 50$~kPa elas caem sobre a equação, que só foi ajustada ao FS mínimo.
+  \item \textbf{$x_s$ é a intensidade da transição}, em múltiplos de $k_s$: em $x = x_s$ o FS já percorreu 63\,\% da
+  queda de $F_0$ até $A$. Ela diminui com $L_s$ até $x_\infty$, que sai quase igual nos dois modelos (\eqXinfTres{} e
+  \eqXinfUm). No regime permanente o ar já saiu, e os dois modelos dão o mesmo FS.
+  \item \textbf{$q$ dá a forma da transição.} Os limiares do artigo saem direto. A tangente no ponto de maior inclinação
+  da curva FS $\times \log I_r$ dá $I_{r(thr)} = k_s\,x_s\,e^{1/q}$ e $I_{r(ini)} = k_s\,x_s\,e^{-(e-1)/q}$.
+\end{itemize}
+
+\paragraph{2. O instante em que o FS chega a 1.}
+\begin{equation}\label{eq:t1}
+t_1 = \frac{\Delta\theta_0}{k_s}\left[G_\infty + \frac{\beta}{(x - x_c)^{\rho}}\right]\qquad\text{para } x > x_c.
+\end{equation}
+Com $x \le x_c$, o FS não chega a 1, por mais longa que seja a chuva. Com $k_s$ em m/s e $G_\infty$ e $\beta$ em metros,
+$t_1$ sai em segundos.
+\begin{itemize}
+  \item \textbf{$G_\infty$ é o $L_s$ em que uma chuva forte leva o FS a 1}: \eqGinfTres~m no (iii) e \eqGinfUm~m no
+  (i). Com o ar ativo, o FS chega a 1 com menos água.
+  \item \textbf{$x_c$ vem da equação do FS mínimo, e não do ajuste.} É o $x$ em que o FS do regime permanente
+  (Eq.~\ref{eq:fsmin} com $L_s$ = 202~m) vale 1: \eqXcTres{} no (iii) e \eqXcUm{} no (i).
+  \item \textbf{Lida ao contrário, a Eq.~\ref{eq:t1} é um limiar de intensidade e duração.} Das 456 rodadas,
+  \eDPosChuva{} chegam a FS $\le 1$ só depois que a chuva para. Então uma chuva de intensidade $I_r$ e duração $D$ leva
+  o FS a 1 se, e só se, $D \ge t_1(I_r)$. Para uma duração $D$, a intensidade crítica é
+  \[
+  I_{r,cr} = k_s\left[x_c + \left(\frac{\beta}{L_s - G_\infty}\right)^{1/\rho}\right]\qquad\text{para } L_s > G_\infty.
+  \]
+  Com $L_s \le G_\infty$, nenhuma intensidade leva o FS a 1 durante a chuva.
+\end{itemize}
+
+\IfFileExists{tab/eqc_constantes.tex}{%
+\begin{table}[H]\centering\small
+\caption{As constantes das Eqs.~\ref{eq:fsmin} a~\ref{eq:t1}, para os modelos (iii) e (i). Os dois FS do talude são
+$F_0 = \eqFzero$ e $A_s = \eqAs$.}\label{tab:eqcconst}
+\input{tab/eqc_constantes.tex}
+\end{table}}{}
+
+\paragraph{Os erros} (Tabela~\ref{tab:eqcerros} e Figs.~\ref{fig:eqccurvas} a~\ref{fig:eqcerros}).
+\begin{itemize}
+  \item \textbf{FS mínimo:} o erro médio é \eqRmsTres{} no (iii) e \eqRmsUm{} no (i), e o maior é \eqMaxTres{} e
+  \eqMaxUm. Os maiores erros ficam na parte íngreme das curvas, onde um erro pequeno em $I_r$ vira um erro grande no
+  FS. Na validação cruzada, cada um dos 6 solos sai do ajuste, as constantes são ajustadas com os outros 5, e o solo que
+  saiu é previsto. Assim o erro médio vai a \eqCvRmsTres{} e \eqCvRmsUm, e o maior a \eqCvMaxTres{} e \eqCvMaxUm.
+  \item \textbf{$t_1$:} o erro médio é \eqTRmsTres\,\% no (iii) e \eqTRmsUm\,\% no (i), e o maior é \eqTMaxTres\,\% e
+  \eqTMaxUm\,\%. Nas rodadas que não chegam a FS = 1 (\eqTNuncaTres{} no (iii) e \eqTNuncaUm{} no (i)), a equação
+  sempre dá um $t_1$ depois do fim da chuva. Como o FS é calculado de hora em hora, um $t_1$ menor que 3~h não é bem
+  medido. Essas rodadas (\eqTCurtoNTres{} no (iii) e \eqTCurtoNUm{} no (i), todas com $k_s = 10^{-4}$~m/s) ficam fora
+  do ajuste.
+  \item \textbf{O erro que sobra vem do $a$.} Com o mesmo $a$, o $k_s$ só muda a escala de tempo: com $a$ = 100~kPa,
+  $k_s = 10^{-5}$ e $10^{-6}$~m/s dão o mesmo $k_s t_1/\Delta\theta_0$, a menos de 1,5\,\%. Já com o mesmo $L_s$, o solo
+  de 50~kPa chega a FS = 1 depois do de 100~kPa. Nas chuvas fortes, o $L_s$ de $t_1$ é 4,8 contra 4,0~m no (iii) e
+  3,7 contra 2,7~m no (i). $\Delta\theta_0$ capta a maior parte do efeito do $a$, mas não todo, e no (i) sobra mais.
+  \item \textbf{Para $t_1$, use a Eq.~\ref{eq:t1}, e não a curva FS mínimo = 1 da Eq.~\ref{eq:fsmin}.} Na faixa com
+  rodadas ($x$ de 0,5 a 10), essa curva fica a até \eqConcTres\,\% (iii) e \eqConcUm\,\% (i) da Eq.~\ref{eq:t1}
+  (Fig.~\ref{fig:eqct1}). Perto de FS = 1 o FS muda devagar com o tempo, e um erro pequeno no FS vira um erro grande em
+  $t_1$.
+  \item \textbf{O $a$ = 10~kPa fica fora.} No FS mínimo, o erro médio dele é \eqForaRmsTres{} (iii) e \eqForaRmsUm{}
+  (i), e chega a \eqForaMaxTres. O $t_1$ erra até \eqTForaTres\,\% no (iii) e \eqTForaUm\,\% no (i), onde o ar atrasa
+  muito a ruptura desse solo.
+\end{itemize}
+
+\IfFileExists{tab/eqc_erros.tex}{%
+\begin{table}[H]\centering\small
+\caption{Os erros das duas equações. No FS mínimo, o erro é a diferença de FS; em $t_1$, a razão entre o $t_1$ da
+equação e o da rodada (6\,\% quer dizer um fator 1,06).}\label{tab:eqcerros}
+\input{tab/eqc_erros.tex}
+\end{table}}{}
+
+\paragraph{Um exemplo.} O $f_{50,-5}$ ($a$ = 50~kPa, $k_s = 10^{-5}$~m/s = 36~mm/h, $\Delta\theta_0$ = \exDteta) sob
+uma chuva de 18~mm/h por 48~h: $x$ = \exX{} e $L_s = 10^{-5} \times 48 \times 3600/\exDteta$ = \exL~m.
+\begin{itemize}
+  \item \textbf{No (iii):} $L_s > L_{sat}$, então $A = A_s$ = \exATres. Com $x_s$ = \exXsTres{} e $q$ = \exQTres, a
+  Eq.~\ref{eq:fsmin} dá FS mínimo \exFsTres{} (a rodada dá \exFsRodTres). A Eq.~\ref{eq:t1} dá $t_1$ = \exTumTres~h
+  (a rodada, \exTumRodTres~h): mais do que as 48~h da chuva, e o FS não chega a 1.
+  \item \textbf{No (i):} $A$ = \exAUm, $x_s$ = \exXsUm{} e $q$ = \exQUm, e o FS mínimo é \exFsUm{} (a rodada,
+  \exFsRodUm). $t_1$ = \exTumUm~h (a rodada, \exTumRodUm~h): com o ar ativo, essa chuva leva o FS a 1 depois de
+  \exTumUm~h.
+\end{itemize}
+
+\paragraph{Até onde as equações valem.} Elas foram ajustadas a um talude só: 10~m a 45°, a resistência do artigo,
+sucção inicial limitada a 75~kPa e $\chi = 1$. As chuvas são constantes, de 6 a 144~h, e $a \ge 50$~kPa. $F_0$ e $A_s$
+levam o talude para dentro das equações. A forma com $L_s$ é a parte que se espera levar para outros taludes, mas as
+constantes ainda precisam ser conferidas fora deste caso.
+
+\IfFileExists{figs/eqc_funcoes.pdf}{%
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figs/eqc_funcoes.pdf}
+\caption{As três funções de $L_s$ da Eq.~\ref{eq:fsmin}: o patamar $A$, a intensidade da transição $x_s$ e a forma
+$q$ (em cima, o modelo (iii); embaixo, o (i)). Linha preta: a equação. Pontos: a Eq.~\ref{eq:fsmin} ajustada a cada
+série (um solo e uma duração), a forma e a cor como na Fig.~\ref{fig:etapa2colapso}. Linhas finas: o FS de hora em hora
+da chuva mais forte de cada solo, contra o $L_s$ de cada instante. Em cinza, o $a$ = 10~kPa, fora do ajuste. A faixa
+clara é a das rodadas.}\label{fig:eqcfuncoes}
+\end{figure}}{}
+
+\IfFileExists{figs/eqc_curvas.pdf}{%
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figs/eqc_curvas.pdf}
+\caption{A Eq.~\ref{eq:fsmin} (linhas) contra as rodadas (pontos): o $f_{50,-5}$ e o $f_{100,-6}$ nas 6 durações e
+os 4 solos novos com $a \ge 50$~kPa, com 24~h. As linhas de cada modelo usam as mesmas constantes, mudando só $L_s$.}
+\label{fig:eqccurvas}
+\end{figure}}{}
+
+\IfFileExists{figs/eqc_t1.pdf}{%
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figs/eqc_t1.pdf}
+\caption{$t_1$ em forma de $L_s$, $k_s t_1/\Delta\theta_0$, contra $I_r/k_s$: as rodadas (pontos; vazados em cinza, as
+com $t_1 < 3$~h e as do $a$ = 10~kPa, fora do ajuste), a Eq.~\ref{eq:t1} (linha cheia) e a curva FS mínimo = 1 da
+Eq.~\ref{eq:fsmin} (tracejada). A linha pontilhada vertical é $x_c$.}\label{fig:eqct1}
+\end{figure}}{}
+
+\IfFileExists{figs/eqc_erros.pdf}{%
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figs/eqc_erros.pdf}
+\caption{As equações contra as rodadas: o FS mínimo (pontilhadas: $\pm 0{,}1$) e $t_1$ (pontilhadas: um fator 1,3).
+Cheios: (iii); vazados: (i); em cinza, fora do ajuste.}\label{fig:eqcerros}
+\end{figure}}{}
+
+\section{Verificação do transiente com o CODE\_BRIGHT}\label{sec:codebright}
+O transiente do modelo (iii) foi conferido com o CODE\_BRIGHT (UPC, Barcelona), um programa de elementos finitos para
+problemas termo-hidro-mecânicos em meios porosos, independente do NeoPZ. A versão 2026\_10 roda no Linux pelo Wine; a
+instalação e o formato dos arquivos estão no \texttt{Rahardjo2007/codebright/README.md}. O caso é o $f_{50,-5}$ a
+36~mm/h ($1\,k_s$), com chuva de 24~h e o transiente até 48~h.
+
+\subsection{O que é igual e o que muda}
+\begin{itemize}
+  \item \textbf{O que é igual.} Os dois programas usam:
+  \begin{itemize}
+    \item a malha do transiente do NeoPZ: os mesmos \cbNos{} nós e \cbTri{} triângulos lineares (o $p_w$ do NeoPZ
+    também é linear);
+    \item o mesmo estado inicial;
+    \item os mesmos contornos: $p_w$ hidrostática nas laterais abaixo do nível inicial, base sem fluxo e a chuva por
+    metro inclinado com a face de percolação;
+    \item o mesmo passo de 0,1~h, com Euler implícito.
+  \end{itemize}
+  A entrada do CODE\_BRIGHT sai do \texttt{codebright/gera\_cb.py}, e a comparação, do \texttt{relatorio/codebright.py}.
+  \item \textbf{A curva de retenção.} O CODE\_BRIGHT não tem a de Fredlund--Xing. Os dois programas usam o van
+  Genuchten equivalente do $f_{50,-5}$: $\alpha$ = 0,04386~kPa$^{-1}$ e $n$ = 1,2653, o ajuste do \texttt{hidraulica.py}
+  de 0 a 75~kPa, com $k_r = S_e^4$. No NeoPZ isso é a opção \texttt{retencao=vg}. A troca de curva muda o nível d'água
+  em até \cbNivelFX~m em relação à rodada do relatório (Tabela~\ref{tab:cberros}).
+  \item \textbf{A face de percolação.} O NeoPZ troca os nós entre o fluxo da chuva e $p_w = 0$. O CODE\_BRIGHT soma à
+  chuva um termo de vazamento só de saída ($\gamma_l < 0$) em torno de $P_l = P_g$. Num nó que empoça, $p_w$ passa de 0
+  em no máximo $j_l/|\gamma_l|$ = \cbSobreLim~kPa. As laterais com $p_w$ fixa entram pelo mesmo termo, com $\gamma_l$
+  grande e positivo.
+  \item \textbf{O $k_r$ de cada elemento.} O CODE\_BRIGHT o calcula do $S_l$ médio dos nós do elemento, a opção
+  recomendada pelo manual (\texttt{IOPTPC} = $-1$). O NeoPZ calcula $k_r$ nos pontos de integração.
+\end{itemize}
+
+\IfFileExists{tab/cb_parametros.tex}{%
+\begin{table}[H]\centering\footnotesize
+\caption{Os parâmetros do modelo (iii) no CODE\_BRIGHT (lidos do arquivo de entrada) e de onde vêm. Gerais: $P_g$ =
+0,1~MPa constante, $T$ = 20~°C, sem vapor e sem ar dissolvido, $\epsilon = \theta = 1$, passo fixo de 360~s.}
+\label{tab:cbparametros}
+\input{tab/cb_parametros.tex}
+\end{table}}{}
+
+\subsection{Os resultados}
+\begin{itemize}
+  \item \textbf{O $p_w$ difere no máximo \cbMax~kPa} (Tabela~\ref{tab:cberros}). Isso acontece em \cbMaxT~h, no nó
+  ($x$ = \cbMaxX; $y$ = \cbMaxY) junto ao nível d'água sob a crista, e é \cbPct\,\% da faixa de $p_w$ (\cbPwMin{} a
+  \cbPwMax~kPa). A média quadrática nos nós fica abaixo de \cbRmsMax~kPa em todos os instantes.
+  \item \textbf{O nível d'água e a face de percolação coincidem.} O nível na crista, no meio da face e no pé fica igual
+  a menos de \cbNivel~cm, e a face de percolação tem o mesmo número de nós nos dois programas em todos os instantes.
+  \item \textbf{Os perfis caem uns sobre os outros} (Fig.~\ref{fig:cbperfis}). A diferença fica junto à linha $p_w = 0$,
+  onde $k_r$ muda mais depressa, e é maior no fim da chuva (Fig.~\ref{fig:cbdiferenca}). Sob a crista, o CODE\_BRIGHT
+  fica um pouco mais úmido, até uns 0,4~kPa.
+  \item \textbf{As conferências do próprio CODE\_BRIGHT.} O $S_l$ que ele calcula fica a menos de
+  \cbRet$\times 10^{-4}$ do van Genuchten da sua $P_l$: a retenção e a correção da tensão superficial estão certas. O
+  maior $p_w$ na superfície fica abaixo de \cbSobreLim~kPa, o limite $j_l/|\gamma_l|$.
+  \item \textbf{O custo.} O CODE\_BRIGHT levou \cbCpu~s: \cbPassos{} passos, \cbNewton{} iterações de Newton por passo
+  e \cbCortes{} cortes de passo logo depois do fim da chuva. O NeoPZ levou \nzSeg~s, com \nzEq{} equações: as de
+  $\mathbf u$ e $p_a$ ficam presas no (iii), mas entram no sistema.
+\end{itemize}
+O transiente do modelo (iii) do NeoPZ concorda com um programa independente a menos de 1~kPa.
+
+\IfFileExists{tab/cb_erros.tex}{%
+\begin{table}[H]\centering\footnotesize
+\caption{O $p_w$ do CODE\_BRIGHT contra o do NeoPZ nos \cbNos{} nós (o mesmo van Genuchten), o número de nós da
+superfície na face de percolação e o nível d'água. NeoPZ-FX é a rodada do relatório, com Fredlund--Xing.}
+\label{tab:cberros}
+\resizebox{\textwidth}{!}{\input{tab/cb_erros.tex}}
+\end{table}}{}
+
+\IfFileExists{figs/cb_perfis.pdf}{%
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figs/cb_perfis.pdf}
+\caption{O $p_w$ em quatro verticais ($x$ = 20, 30, 35 e 50~m) em 6, 12, 24, 36 e 48~h: NeoPZ (linhas) e
+CODE\_BRIGHT (círculos).}\label{fig:cbperfis}
+\end{figure}}{}
+
+\IfFileExists{figs/cb_diferenca.pdf}{%
+\begin{figure}[H]\centering
+\includegraphics[width=0.92\textwidth]{figs/cb_diferenca.pdf}
+\caption{Em \cbMaxT~h, o instante da maior diferença: em cima, o $p_w$ do NeoPZ e a linha $p_w = 0$ dos dois
+programas; embaixo, a diferença CODE\_BRIGHT $-$ NeoPZ.}\label{fig:cbdiferenca}
+\end{figure}}{}
+
+\subsection{O ar ativo (modelo (i))}\label{sec:cbar}
+O CODE\_BRIGHT também resolve a equação do ar, com $P_g$ livre. A comparação usa as hipóteses que os dois programas
+têm:
+\begin{itemize}
+  \item \textbf{$k_{ra}$ de van Genuchten--Mualem nos dois.} No CODE\_BRIGHT é a lei 19 (ITYCL 12, com a potência 0,5 e
+  $\lambda = m$); no NeoPZ, a opção \texttt{kra=mualem}. O Brooks--Corey com $\lambda = 3$ da Seção~\ref{sec:ar} não
+  existe no CODE\_BRIGHT.
+  \item \textbf{O esqueleto rígido.} O CODE\_BRIGHT roda sem a mecânica, e o NeoPZ usa $E = 2\times10^7$~kPa, mil vezes
+  o da Seção~\ref{sec:ar}.
+  \item \textbf{O ar.} Gás ideal ($M$ = 0,02895~kg/mol: 1,20~kg/m$^3$ a 1~atm) com $\mu_a = 1{,}8\times10^{-5}$~Pa\,s
+  ($\mu_w/\mu_a$ = 55,6). Como no NeoPZ, $p_a = 0$ na superfície e não há fluxo de ar nos outros contornos.
+  \item \textbf{O ar dissolvido.} Sem ele, a equação do ar do CODE\_BRIGHT fica singular onde o solo satura ($S_g \to
+  0$ e $k_{ra} \to 0$). O NeoPZ põe um piso de $10^{-4}$ em $k_{ra}$; o CODE\_BRIGHT não tem piso, e a rodada para em
+  12,8~h no $f_{50,-5}$ a 36~mm/h. Com o ar dissolvido (lei de Henry, $H = 10^4$~MPa), ela vai até o fim, desde que a
+  água que entra pelas laterais e pela chuva traga o ar em equilíbrio com a atmosfera ($\omega_l^a = P_g M_a/(H M_w)
+  \approx 1{,}6\times10^{-5}$). Com água sem ar, $P_g$ despenca na zona saturada junto às laterais e a rodada para. O
+  ar dissolvido é a única diferença de modelo que fica entre os dois programas.
+  \item \textbf{As tolerâncias do Newton} do CODE\_BRIGHT no (i) são de $10^{-6}$~MPa (0,001~kPa). Com $10^{-7}$, o
+  Newton oscila no nível d'água, onde o ar some, e o passo cai a dezenas de segundos.
+\end{itemize}
+
+No $f_{50,-5}$ a 36~mm/h:
+\begin{itemize}
+  \item \textbf{O $p_w$} (Tabela~\ref{tab:cbarcampos} e Fig.~\ref{fig:cbarperfis}) difere no máximo \arPwMax~kPa, com
+  média quadrática de até \arPwRms~kPa.
+  \item \textbf{O $p_a$ onde há ar livre nos dois programas} difere no máximo \arPaMax~kPa, com média quadrática de até
+  \arPaRms~kPa. Ar livre, aqui, é $S_a \ge 0{,}1\,\%$ fora das laterais; o porquê vem nos dois itens seguintes. A maior
+  $p_a$ com ar livre chega a \arPaPicoNz~kPa no NeoPZ e \arPaPicoCb~kPa no CODE\_BRIGHT, em 24~h, e as duas diferem no
+  máximo \arPaDif~kPa em todos os instantes. Depois da chuva, o ar livre volta à pressão atmosférica nos dois
+  (\arPaFimNz~kPa no NeoPZ e \arPaFimCb~kPa no CODE\_BRIGHT em \arPaFimT~h).
+  \item \textbf{Onde não há ar livre} ($S_a < 0{,}1\,\%$), o $p_a$ difere até \arPaSat~kPa. Lá ele não é a pressão de
+  um ar, só a variável do sistema, e cada programa o define de um jeito. No NeoPZ, o piso de $k_{ra}$ deixa a pressão
+  do ar de cima se espalhar pela zona saturada. No CODE\_BRIGHT, $P_g$ é a pressão em equilíbrio com o ar dissolvido
+  (lei de Henry), que a água leva consigo. Como $S_a = 0$, esse $p_a$ não entra na pressão equivalente nem no FS.
+  \item \textbf{As laterais ficam de fora.} No nó do topo do trecho da lateral direita com $p_w$ fixa ($x$ = 70~m,
+  $y$ = 11,09~m), a $p_w$ fica presa ao valor inicial (2,25~kPa) enquanto o nível d'água em volta sobe. O $p_a$ desse
+  nó vem da zona saturada ao redor, e fica $p_a > p_w$ sem que haja ar ali. No NeoPZ, é esse nó que dá a maior $p_a$ do
+  domínio depois da chuva (\arDomFimNz~kPa em 48~h); no CODE\_BRIGHT, o máximo do domínio fica na zona saturada
+  (\arDomFimCb~kPa). O mesmo nó dá a maior $p_a$ das rodadas do $f_{10,-4}$ da Fig.~\ref{fig:fsi} depois da chuva
+  (3 a 4~kPa em 48~h, nas duas que gravam campos): ali o ar já escapou, e a curva da direita mostra esse nó, não ar
+  preso. No $f_{50,-5}$ e no $f_{100,-6}$, a maior $p_a$ em 48~h é ar preso de verdade (31 a 32~kPa, no interior).
+  \item \textbf{O piso de $k_{ra}$ só mexe no $p_a$ onde não há ar} (Tabela~\ref{tab:cbarkramin}; só o transiente).
+  Com $10^{-5}$ no lugar de $10^{-4}$, a maior $p_a$ com ar livre não muda (diferença de até \arKraLivre~kPa), e o
+  $p_w$ muda no máximo \arKraPw~kPa. Já a maior $p_a$ do domínio vai de \arKraDomA{} para \arKraDomB~kPa em \arKraT~h, num nó sem ar
+  ($S_a < 0{,}1\,\%$) da lateral direita. É por isso que esse $p_a$ fica fora da comparação. Pisos menores também
+  param o Newton: a rodada para em \arKraParaCinco~h com $10^{-5}$ e em \arKraParaSeis~h com $10^{-6}$. O FS não muda
+  (Seção~\ref{sec:kra}). Com $10^{-3}$, o $p_w$ muda no máximo \arKraTresPw~kPa e o $p_a$ com ar livre
+  \arKraTresPa~kPa, e a maior $p_a$ do domínio depois da chuva cai a 0,1~kPa: o $p_a$ sem ar se espalha mais depressa.
+  É o piso das rodadas do (i) da Fig.~\ref{fig:fsi} que param com $10^{-4}$ (Seção~\ref{sec:cbfig8}).
+  \item \textbf{O FS de 6 em 6~h} (Tabela~\ref{tab:cbarfs}): o do CODE\_BRIGHT vem do mesmo SRM do NeoPZ, aplicado às
+  pressões dele (a opção \texttt{externo=} da Seção~\ref{sec:cbfig8}). Os dois programas diferem no máximo \arFsTres{}
+  no (iii) e \arFsUm{} no (i). Com $\chi = 1$, o FS só depende de $p_w$: o ar entra pela $p_w$ que ele empurra.
+  \item \textbf{As hipóteses do CODE\_BRIGHT mudam o FS mais do que o programa.} Com elas, o NeoPZ fica até
+  \arHipTres{} (iii) e \arHipUm{} (i) longe da rodada do relatório (Fredlund--Xing, Brooks--Corey e, no (i),
+  $E = 20$~MPa). No (i), a diferença vem sobretudo do $k_{ra}$, já que a retenção muda o FS do (iii) só \arHipTres.
+  Perto da saturação, o $k_{ra}$ de Mualem é dezenas a centenas de vezes o de Brooks--Corey com $\lambda = 3$, e o ar
+  sai muito mais fácil: a maior $p_a$ fica em \arPaPicoNz~kPa, contra 55~kPa na rodada do relatório.
+\end{itemize}
+
+\IfFileExists{tab/cb_ar_campos.tex}{%
+\begin{table}[H]\centering\footnotesize
+\caption{O modelo (i) no $f_{50,-5}$ a 36~mm/h: o $p_w$ e o $p_a$ do CODE\_BRIGHT contra os do NeoPZ nos \cbNos{} nós
+(kPa). O $p_a$ é comparado onde há ar livre nos dois ($S_a \ge 0{,}1\,\%$, fora das laterais) e onde não há ar em nenhum
+($S_a < 0{,}1\,\%$); os outros nós (até \arResto: as laterais e a borda da zona com ar) ficam de fora. À direita, a maior
+$p_a$ com ar livre.}\label{tab:cbarcampos}
+\input{tab/cb_ar_campos.tex}
+\end{table}}{}
+
+\IfFileExists{tab/cb_ar_kramin.tex}{%
+\begin{table}[H]\centering\footnotesize
+\caption{O piso de $k_{ra}$ no NeoPZ ($10^{-3}$, $10^{-4}$, o usado, e $10^{-5}$; só o transiente) no $f_{50,-5}$ a
+36~mm/h, e o CODE\_BRIGHT, que não tem piso (kPa). Com $10^{-5}$, a rodada para em \arKraParaCinco~h.}\label{tab:cbarkramin}
+\input{tab/cb_ar_kramin.tex}
+\end{table}}{}
+
+\IfFileExists{tab/cb_ar_fs.tex}{%
+\begin{table}[H]\centering\footnotesize
+\caption{O FS de 6 em 6~h no $f_{50,-5}$ a 36~mm/h. NeoPZ e CB: as hipóteses comuns (van Genuchten e, no (i),
+$k_{ra}$ de Mualem e esqueleto rígido); o FS do CB é o SRM do NeoPZ com as pressões do CODE\_BRIGHT. Relatório: as
+rodadas das Seções~\ref{sec:fsmin} e~\ref{sec:ar} (Fredlund--Xing, Brooks--Corey, $E = 20$~MPa).}\label{tab:cbarfs}
+\input{tab/cb_ar_fs.tex}
+\end{table}}{}
+
+\IfFileExists{figs/cb_ar_perfis.pdf}{%
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figs/cb_ar_perfis.pdf}
+\caption{O modelo (i) no $f_{50,-5}$ a 36~mm/h: $p_w$ (em cima) e $p_a$ (embaixo, só onde há ar livre) em três
+verticais, em 6, 12, 24, 36 e 48~h: NeoPZ (linhas) e CODE\_BRIGHT (círculos).}\label{fig:cbarperfis}
+\end{figure}}{}
+
+\subsection{A Fig.~\ref{fig:fsi} com o CODE\_BRIGHT}\label{sec:cbfig8}
+A Fig.~\ref{fig:fsi} inteira são as 21 rodadas da Fig.~5 nos dois modelos. Para refazê-la com o CODE\_BRIGHT:
+\begin{itemize}
+  \item \textbf{O transiente.} As 42 rodadas do CODE\_BRIGHT rodam no PC (\texttt{codebright/roda\_cb.sh}), com os
+  campos de $p_w$ e $p_a$ de 6 em 6~h. Chegaram a 48~h \batNTres{} das 21 do (iii) e \batNUm{} das 21 do (i). As do (i)
+  no $f_{10,-4}$ a 360 e 900~mm/h passaram do limite de 6~h por rodada (na chuva, os passos ficam em 2 a 6~s) e rodam
+  de novo, com limite de 24~h.
+  \item \textbf{O FS.} O CODE\_BRIGHT não calcula fator de segurança. O \texttt{Rahardjo2007} ganhou a opção
+  \texttt{externo=}, que lê os campos de $p_w$ e $p_a$ de outro programa, nos nós da malha do transiente, e roda o
+  mesmo SRM. A opção foi conferida: com os campos do próprio NeoPZ, dá o FS dele (2,09799 em 0~h e 1,02842 em 24~h no
+  $f_{50,-5}$ a 36~mm/h, iguais em todas as casas).
+  \item \textbf{A referência.} É o NeoPZ com as mesmas hipóteses, com o FS de hora em hora.
+  \item \textbf{Cinco rodadas da referência param com o piso de $10^{-4}$:} as do (i) no $f_{10,-4}$ a 360 e 900~mm/h
+  e no $f_{50,-5}$ a 54, 90 e 180~mm/h, entre 12,6 e 27,7~h. O resíduo chega ao ruído ($|r_p| \sim 10^{-10}$), mas o
+  incremento de pressão não passa no critério ($10^{-6}$~kPa). O $p_a$ da zona saturada fica preso só pelo piso de
+  $k_{ra}$, e com o passo de tempo cortado esse modo fica quase singular: o incremento dele fica em
+  $\sim 10^{-3}$~kPa, e a busca linear impede a convergência. Folgar o critério não resolve (testado até $10^{-2}$~kPa
+  no incremento, e com um critério no resíduo). O piso de $10^{-3}$ resolve, quase sem mudar o resultado
+  (Tabela~\ref{tab:cbarkramin}). As cinco são refeitas com ele.
+  \item \textbf{No fermi.} O FS das pressões do CODE\_BRIGHT e a referência rodam no fermi
+  (\texttt{cluster/casos\_cb\_ext.txt} e \texttt{casos\_cb\_vg.txt}).
+\end{itemize}
+\IfFileExists{figs/cb_fig8.pdf}{%
+Na Fig.~\ref{fig:cbfig8}, com \cbFsNTres{} instantes no (iii) e \cbFsNUm{} no (i), os pontos do CODE\_BRIGHT caem
+sobre as linhas do NeoPZ:
+\begin{itemize}
+  \item \textbf{O FS} difere em média \cbFsMedTres{} no (iii) e \cbFsMedUm{} no (i). A maior diferença do (iii),
+  \cbFsMaxTres{} (\cbFsMaxCasoTres), cai na queda rápida do FS, que ali desce \cbFsDerTres{} por hora: equivale a um
+  atraso de \cbFsAtrasoTres~min da frente de umedecimento. Fora das quedas rápidas ($|\mathrm{d}FS/\mathrm{d}t| < 0{,}02$
+  por hora), a maior diferença é \cbFsLentoTres{} no (iii) e \cbFsLentoUm{} no (i) (\cbFsMaxCasoUm).
+  \item \textbf{A maior $p_a$ com ar livre} (Seção~\ref{sec:cbar}) difere no máximo \cbPaMax~kPa (\cbPaMaxCaso). Com o
+  $k_{ra}$ de Mualem, ela não passa de 13~kPa, contra até 56~kPa com o Brooks--Corey da Fig.~\ref{fig:fsi}.
+\ifnum\numexpr\cbFaltaVg+\cbFaltaCb\relax>0
+  \item \textbf{Ainda faltam} \cbFaltaVg{} linhas do NeoPZ e \cbFaltaCb{} rodadas do CODE\_BRIGHT, todas do (i), que
+  rodam de novo no fermi: as cinco da referência com o piso de $10^{-3}$, e o FS do $f_{10,-4}$ a 360 e 900~mm/h, que
+  só ficou completo depois do limite de 24~h por rodada.
+\fi
+\end{itemize}
+\begin{figure}[p]\centering
+\includegraphics[width=\textwidth]{figs/cb_fig8.pdf}
+\caption{A Fig.~\ref{fig:fsi} com o CODE\_BRIGHT, com as hipóteses comuns aos dois programas (van Genuchten e, no (i),
+$k_{ra}$ de Mualem e esqueleto rígido). Linhas: NeoPZ, FS de hora em hora; (i) cheias, (iii) tracejadas. Pontos: o
+FS das pressões do CODE\_BRIGHT, de 6 em 6~h; (i) círculos cheios, (iii) quadrados vazados. À direita, a maior $p_a$
+com ar livre ($S_a \ge 0{,}1\,\%$, fora das laterais; Seção~\ref{sec:cbar}).}\label{fig:cbfig8}
+\end{figure}}{%
+As rodadas do fermi ainda não foram baixadas; a figura entra aqui quando forem (\texttt{cluster/baixar.sh cb}).}
+
+\section{Conclusão e próximos passos}
+O modelo (iii) do NeoPZ reproduz a Série B: a Fig.~5, as Figs.~6 e 7 com a Eq.~6, e a Tabela~5. As diferenças ficam
+no tamanho do erro de leitura das figuras, e as que têm padrão (o FS inicial 0,01 abaixo, o patamar saturado 0,016
+acima) vêm do método do fator (SRM contra Bishop) e da malha do fator, não do transiente. O transiente foi conferido
+com o CODE\_BRIGHT (Seção~\ref{sec:codebright}): com a mesma malha e o van Genuchten equivalente, o $p_w$ difere no
+máximo \cbMax~kPa. \IfFileExists{figs/cb_fig8.pdf}{Nas rodadas da Fig.~\ref{fig:fsi} refeitas com ele
+(Seção~\ref{sec:cbfig8}), o FS difere em média \cbFsMedTres{} no (iii) e \cbFsMedUm{} no (i). }{}Com o ar ativo
+(Seção~\ref{sec:cbar}), o $p_w$ difere no máximo \arPwMax~kPa, o $p_a$ onde há ar livre \arPaMax~kPa e o FS \arFsUm; as
+hipóteses que o CODE\_BRIGHT impõe (van Genuchten, $k_{ra}$ de Mualem, esqueleto
+rígido) mudam o FS mais do que isso, até \arHipUm.
+
+O ar ativo (modelo (i)) muda a resposta de duas formas opostas. Nas chuvas médias, o ar comprimido levanta a poropressão
+sem saturar o solo, e o FS mínimo cai até \quedaCem{} (no $f_{100,-6}$ a \quedaCemI~mm/h). Nas fortes, o ar preso
+segura a saturação, e o patamar de baixo sobe. A Eq.~6 continua descrevendo a curva, mas a transição vai para chuvas
+menores e fica mais abrupta, tanto mais quanto menos permeável o solo. O modelo (ii) mostra que essa diferença é do ar:
+a deformação do esqueleto muda o FS mínimo em no máximo \defMax.
+
+A etapa 2 (Seção~\ref{sec:etapa2}) fecha as conferências e separa os fatores:
+\begin{itemize}
+  \item o piso de $k_{ra}$ usado ($10^{-4}$) não muda os resultados: com $10^{-5}$, o FS mínimo muda no máximo
+  \eDKraCinco;
+  \item o FS no fim da chuva, usado na Seção~\ref{sec:duracao}, fica a até \eDErroOutrosTres{} do FS mínimo, menos no
+  $f_{100,-6}$ (iii), onde o mínimo vem depois da chuva (erro de até \eDErroTres);
+  \item as chuvas longas levam a transição da Eq.~6 para intensidades menores nos dois modelos e trazem o patamar de
+  baixo do (i) em direção ao valor saturado: o ar atrasa a saturação, mas não a impede;
+  \item nos 9 solos, $k_s$ decide se o talude satura, e $a$ entra pelo déficit inicial $\Delta\theta_0$. Com $a \ge
+  50$~kPa, $A$ e $I_{r(thr)}/k_s$ de todos os solos e durações caem em curvas de $L_s = k_s D/\Delta\theta_0$, nos dois
+  modelos. Com o mesmo $L_s$, o ar baixa o limiar para cerca de \eLRazao{} do valor do (iii), e o seu efeito no
+  patamar muda de sinal onde o (iii) satura;
+  \item daí saem duas equações, nos dois modelos (Seção~\ref{sec:eqc}). A do FS mínimo é uma sigmoide em $I_r/k_s$
+  com os parâmetros em função de $L_s$; o erro médio é \eqRmsTres{} (iii) e \eqRmsUm{} (i), e \eqCvRmsTres{} e
+  \eqCvRmsUm{} na validação cruzada. A de $t_1$ dá o instante em que o FS chega a 1, que é também o limiar de
+  intensidade e duração; o erro médio é \eqTRmsTres\,\% e \eqTRmsUm\,\%.
+\end{itemize}
+Os próximos passos:
+\begin{enumerate}
+  \item Validar as duas equações fora do ajuste: os solos novos com outras durações, chuvas que variam no tempo e
+    outro talude (outra altura, inclinação e resistência).
+  \item Testar a previsão de $L_s$ mudando só $\Delta\theta_0$: o limite de sucção inicial (opção \texttt{succao=})
+    muda o déficit sem mudar $a$ nem $k_s$.
+  \item Achar a segunda variável do $a$ = 10~kPa, o solo que começa mais seco, e o resto do efeito do $a$ no (i). Para
+    isso, rodar valores de $a$ entre 10 e 50~kPa.
+  \item Medir $t_1$ melhor nos solos de $k_s = 10^{-4}$~m/s: o FS a cada 10 ou 15~min, no lugar de hora em hora.
+  \item Terminar a Fig.~\ref{fig:fsi} com o CODE\_BRIGHT (Seção~\ref{sec:cbfig8}): o FS das pressões das 42
+    rodadas e a referência do NeoPZ, no fermi.
+  \item Refazer a curva da direita da Fig.~\ref{fig:fsi} com a maior $p_a$ com ar livre (Seção~\ref{sec:cbar}): as 21
+    rodadas do (i) só com o transiente (\texttt{so\_transiente=1}), que agora gravam a coluna \texttt{pa\_livre}.
+\end{enumerate}
+
+\end{document}

@@ -1,0 +1,48 @@
+# casos_tensoes.txt: as 42 rodadas de casos_linhas.txt (as 21 da Fig. 5 nos modelos (iii) e (i), so o transiente) com
+# tambem a tensao efetiva nas verticais de controle LC1 (x = 20 m) e LC2 (x = 35 m) de hora em hora (tensoes=1: o
+# equilibrio com o peso e as pressoes do instante num material quase elastico; saida rah[_i]_<solo>_<I>_tensoes.csv),
+# para a coluna do Phi1 de Mohr-Coulomb nas figuras do artigo. Os _linhas.csv saem iguais aos de casos_linhas.txt.
+# Uso (no fermi): SAIDA=/mnt/data/diogo/rahardjo2007_tensoes CASOS_ARQ=$PWD/casos_tensoes.txt ./submeter.sh 4
+# Download: cluster/baixar.sh tensoes (para ~/projects/runs/rahardjo2007/fermi_tensoes)
+lc_i_f10_I9      solo=f10 I=9 tempos=1h so_transiente=1 linhas=20,35 tensoes=1 modelo=i
+lc_i_f10_I18     solo=f10 I=18 tempos=1h so_transiente=1 linhas=20,35 tensoes=1 modelo=i
+lc_i_f10_I36     solo=f10 I=36 tempos=1h so_transiente=1 linhas=20,35 tensoes=1 modelo=i
+lc_i_f10_I90     solo=f10 I=90 tempos=1h so_transiente=1 linhas=20,35 tensoes=1 modelo=i
+lc_i_f10_I180    solo=f10 I=180 tempos=1h so_transiente=1 linhas=20,35 tensoes=1 modelo=i
+lc_i_f10_I360    solo=f10 I=360 tempos=1h so_transiente=1 linhas=20,35 tensoes=1 modelo=i
+lc_i_f10_I900    solo=f10 I=900 tempos=1h so_transiente=1 linhas=20,35 tensoes=1 modelo=i
+lc_i_f50_I3.6    solo=f50 I=3.6 tempos=1h so_transiente=1 linhas=20,35 tensoes=1 modelo=i
+lc_i_f50_I9      solo=f50 I=9 tempos=1h so_transiente=1 linhas=20,35 tensoes=1 modelo=i
+lc_i_f50_I18     solo=f50 I=18 tempos=1h so_transiente=1 linhas=20,35 tensoes=1 modelo=i
+lc_i_f50_I36     solo=f50 I=36 tempos=1h so_transiente=1 linhas=20,35 tensoes=1 modelo=i
+lc_i_f50_I54     solo=f50 I=54 tempos=1h so_transiente=1 linhas=20,35 tensoes=1 modelo=i
+lc_i_f50_I90     solo=f50 I=90 tempos=1h so_transiente=1 linhas=20,35 tensoes=1 modelo=i
+lc_i_f50_I180    solo=f50 I=180 tempos=1h so_transiente=1 linhas=20,35 tensoes=1 modelo=i
+lc_i_f100_I0.9   solo=f100 I=0.9 tempos=1h so_transiente=1 linhas=20,35 tensoes=1 modelo=i
+lc_i_f100_I1.8   solo=f100 I=1.8 tempos=1h so_transiente=1 linhas=20,35 tensoes=1 modelo=i
+lc_i_f100_I3.6   solo=f100 I=3.6 tempos=1h so_transiente=1 linhas=20,35 tensoes=1 modelo=i
+lc_i_f100_I5.4   solo=f100 I=5.4 tempos=1h so_transiente=1 linhas=20,35 tensoes=1 modelo=i
+lc_i_f100_I9     solo=f100 I=9 tempos=1h so_transiente=1 linhas=20,35 tensoes=1 modelo=i
+lc_i_f100_I18    solo=f100 I=18 tempos=1h so_transiente=1 linhas=20,35 tensoes=1 modelo=i
+lc_i_f100_I36    solo=f100 I=36 tempos=1h so_transiente=1 linhas=20,35 tensoes=1 modelo=i
+lc_iii_f10_I9    solo=f10 I=9 tempos=1h so_transiente=1 linhas=20,35 tensoes=1
+lc_iii_f10_I18   solo=f10 I=18 tempos=1h so_transiente=1 linhas=20,35 tensoes=1
+lc_iii_f10_I36   solo=f10 I=36 tempos=1h so_transiente=1 linhas=20,35 tensoes=1
+lc_iii_f10_I90   solo=f10 I=90 tempos=1h so_transiente=1 linhas=20,35 tensoes=1
+lc_iii_f10_I180  solo=f10 I=180 tempos=1h so_transiente=1 linhas=20,35 tensoes=1
+lc_iii_f10_I360  solo=f10 I=360 tempos=1h so_transiente=1 linhas=20,35 tensoes=1
+lc_iii_f10_I900  solo=f10 I=900 tempos=1h so_transiente=1 linhas=20,35 tensoes=1
+lc_iii_f50_I3.6  solo=f50 I=3.6 tempos=1h so_transiente=1 linhas=20,35 tensoes=1
+lc_iii_f50_I9    solo=f50 I=9 tempos=1h so_transiente=1 linhas=20,35 tensoes=1
+lc_iii_f50_I18   solo=f50 I=18 tempos=1h so_transiente=1 linhas=20,35 tensoes=1
+lc_iii_f50_I36   solo=f50 I=36 tempos=1h so_transiente=1 linhas=20,35 tensoes=1
+lc_iii_f50_I54   solo=f50 I=54 tempos=1h so_transiente=1 linhas=20,35 tensoes=1
+lc_iii_f50_I90   solo=f50 I=90 tempos=1h so_transiente=1 linhas=20,35 tensoes=1
+lc_iii_f50_I180  solo=f50 I=180 tempos=1h so_transiente=1 linhas=20,35 tensoes=1
+lc_iii_f100_I0.9 solo=f100 I=0.9 tempos=1h so_transiente=1 linhas=20,35 tensoes=1
+lc_iii_f100_I1.8 solo=f100 I=1.8 tempos=1h so_transiente=1 linhas=20,35 tensoes=1
+lc_iii_f100_I3.6 solo=f100 I=3.6 tempos=1h so_transiente=1 linhas=20,35 tensoes=1
+lc_iii_f100_I5.4 solo=f100 I=5.4 tempos=1h so_transiente=1 linhas=20,35 tensoes=1
+lc_iii_f100_I9   solo=f100 I=9 tempos=1h so_transiente=1 linhas=20,35 tensoes=1
+lc_iii_f100_I18  solo=f100 I=18 tempos=1h so_transiente=1 linhas=20,35 tensoes=1
+lc_iii_f100_I36  solo=f100 I=36 tempos=1h so_transiente=1 linhas=20,35 tensoes=1

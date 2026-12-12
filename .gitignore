@@ -1,0 +1,53 @@
+# Prerequisites
+*.d
+
+# Compiled Object files
+*.slo
+*.lo
+*.o
+*.obj
+
+# Precompiled Headers
+*.gch
+*.pch
+
+# Compiled Dynamic libraries
+*.so
+*.dylib
+*.dll
+
+# Fortran module files
+*.mod
+*.smod
+
+# Compiled Static libraries
+*.lai
+*.la
+*.a
+*.lib
+
+# Executables
+*.exe
+*.out
+*.app
+
+# Python bytecode of the figure scripts
+__pycache__/
+
+# LaTeX byproducts of the reports in docs/ (the .tex and the compiled .pdf are versioned)
+docs/**/*.aux
+docs/**/*.log
+docs/**/*.out
+docs/**/*.toc
+# the same for the result reports in Projects/PlanoDeTrabalho
+Projects/PlanoDeTrabalho/**/*.aux
+Projects/PlanoDeTrabalho/**/*.log
+Projects/PlanoDeTrabalho/**/*.out
+Projects/PlanoDeTrabalho/**/*.toc
+docs/**/*.synctex.gz
+docs/**/*.fls
+docs/**/*.fdb_latexmk
+
+# editor swap files
+.*.kate-swp
+*.swp

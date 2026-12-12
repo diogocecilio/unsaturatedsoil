@@ -1,0 +1,26 @@
+# 11/12/2026, para article_revisado.tex. (1) campos_i_*: modelo (i) com os campos em 12, 24, 36 e 48 h (faltava o de 36 h), para a figura
+# das isolinhas de p_a, p_w e S_w da Secao 4.2.2. (2) ib_*: ar ativo com o esqueleto rigido (E = 20 GPa), com a retencao de
+# Fredlund-Xing, k_ra de Brooks-Corey, piso 1e-4 e chi = 1, isto e, o modelo (i) so com o E trocado: as 21 chuvas da Serie B.
+# Rodar no PC: ~/projects/runs/rahardjo2007/pc_ib/roda.sh. As chuvas do meio de cada solo vem primeiro.
+campos_i_f50_I36 solo=f50 I=36 modelo=i tempos=1h linhas=20,35 campos=0,12,24,36,48
+ib_f50_I36 solo=f50 I=36 modelo=i E=2e7 tempos=1h rotulo=ib linhas=20,35 campos=0,12,24,36,48
+ib_f100_I5.4 solo=f100 I=5.4 modelo=i E=2e7 tempos=1h rotulo=ib linhas=20,35 campos=0,12,24,36,48
+ib_f10_I90 solo=f10 I=90 modelo=i E=2e7 tempos=1h rotulo=ib linhas=20,35 campos=0,12,24,36,48
+ib_f50_I18 solo=f50 I=18 modelo=i E=2e7 tempos=1h rotulo=ib linhas=20,35 campos=0,12,24,36,48
+ib_f100_I3.6 solo=f100 I=3.6 modelo=i E=2e7 tempos=1h rotulo=ib linhas=20,35 campos=0,12,24,36,48
+ib_f10_I180 solo=f10 I=180 modelo=i E=2e7 tempos=1h rotulo=ib linhas=20,35 campos=0,12,24,36,48
+ib_f50_I54 solo=f50 I=54 modelo=i E=2e7 tempos=1h rotulo=ib linhas=20,35 campos=0,12,24,36,48
+ib_f100_I9 solo=f100 I=9 modelo=i E=2e7 tempos=1h rotulo=ib linhas=20,35 campos=0,12,24,36,48
+ib_f10_I360 solo=f10 I=360 modelo=i E=2e7 tempos=1h rotulo=ib linhas=20,35 campos=0,12,24,36,48
+ib_f50_I90 solo=f50 I=90 modelo=i E=2e7 tempos=1h rotulo=ib linhas=20,35 campos=0,12,24,36,48
+ib_f100_I1.8 solo=f100 I=1.8 modelo=i E=2e7 tempos=1h rotulo=ib linhas=20,35 campos=0,12,24,36,48
+ib_f10_I36 solo=f10 I=36 modelo=i E=2e7 tempos=1h rotulo=ib linhas=20,35 campos=0,12,24,36,48
+ib_f50_I9 solo=f50 I=9 modelo=i E=2e7 tempos=1h rotulo=ib linhas=20,35 campos=0,12,24,36,48
+ib_f100_I18 solo=f100 I=18 modelo=i E=2e7 tempos=1h rotulo=ib linhas=20,35 campos=0,12,24,36,48
+ib_f10_I900 solo=f10 I=900 modelo=i E=2e7 tempos=1h rotulo=ib linhas=20,35 campos=0,12,24,36,48
+ib_f50_I180 solo=f50 I=180 modelo=i E=2e7 tempos=1h rotulo=ib linhas=20,35 campos=0,12,24,36,48
+ib_f100_I36 solo=f100 I=36 modelo=i E=2e7 tempos=1h rotulo=ib linhas=20,35 campos=0,12,24,36,48
+ib_f10_I18 solo=f10 I=18 modelo=i E=2e7 tempos=1h rotulo=ib linhas=20,35 campos=0,12,24,36,48
+ib_f50_I3.6 solo=f50 I=3.6 modelo=i E=2e7 tempos=1h rotulo=ib linhas=20,35 campos=0,12,24,36,48
+ib_f100_I0.9 solo=f100 I=0.9 modelo=i E=2e7 tempos=1h rotulo=ib linhas=20,35 campos=0,12,24,36,48
+ib_f10_I9 solo=f10 I=9 modelo=i E=2e7 tempos=1h rotulo=ib linhas=20,35 campos=0,12,24,36,48

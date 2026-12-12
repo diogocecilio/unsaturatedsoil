@@ -1,0 +1,232 @@
+% relatorio_unsat_adensamento.tex: o teste 5 (Projects/UnsatAdensamento), adensamento nao saturado com ar ativo contra a
+% solucao exata do problema linearizado. Figuras, tabelas e numeros: gera_figuras.py (com os CSV de ../resultados);
+% ./gera.sh refaz tudo.
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern,amsmath,amssymb,booktabs,graphicx,geometry,caption,float,xcolor}
+\usepackage[hidelinks]{hyperref}
+\geometry{margin=2.3cm}
+\captionsetup{font=small}
+\emergencystretch=2em
+\providecommand{\versao}{}
+\IfFileExists{numeros.tex}{\input{numeros.tex}}{}
+\newcommand{\pabs}{p_a^{\mathrm{abs}}}
+
+\title{Teste 5: adensamento não saturado com ar ativo\\ contra a solução exata do problema linearizado\\
+\large relatório (\texttt{Projects/UnsatAdensamento})}
+\author{Diogo Cecílio}
+\date{\versao}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+O modelo completo (deslocamento $\mathbf u$, pressões da água $p_w$ e do ar $p_a$, ar ativo) era verificado
+quantitativamente só no limite saturado (Terzaghi e Mandel, testes 4a e 4b do \texttt{UnsatCoupled}). Com o ar ativo
+havia só a comparação qualitativa do Liakopoulos (teste 4d). Aqui uma coluna edométrica não saturada é carregada no
+topo, com a água e o ar drenados por ele.
+
+Linearizadas em torno do estado inicial, as equações do modelo viram duas equações de difusão acopladas, a estrutura de
+Fredlund e Hasan (1979). Como os dois fluidos têm os mesmos contornos, cada modo de Fourier é um sistema $2\times2$ de
+equações ordinárias, com solução exata.
+
+O MEF (P2/P1/P1, Euler implícito) fica a 0,2--0,5\,\% da resposta não drenada em $p_w$, em $p_a$ e no recalque. Isso
+vale com os parâmetros do modelo (i) da chuva ($\chi = 1$) e com $\chi = S_w$ e um esqueleto mole (acoplamento forte).
+O erro converge com ordem 1 no passo de tempo e perto de 2 na malha. A solução exata foi refeita em Python, de forma
+independente, e difere da do C++ em \difRef{} da resposta não drenada.
+\end{abstract}
+
+\tableofcontents
+
+\section{O problema}
+Uma coluna de altura $H = 1$~m e largura 0,1~m (estado plano), sem peso ($\mathbf g = \mathbf 0$):
+\begin{itemize}
+  \item \textbf{Estado inicial:} uniforme, $p_w = -s_0 = -50$~kPa e $p_a = 0$. É obtido como no \texttt{RainTransient} da
+  chuva: o equilíbrio com as pressões congeladas e depois $\mathbf u = \mathbf 0$ com a tensão efetiva mantida.
+  \item \textbf{Carga:} em $t = 0$, a carga $\Delta\sigma$ de compressão entra no topo.
+  \item \textbf{Contornos:} topo drenado para a água ($p_w = -s_0$) e para o ar ($p_a = 0$); base e laterais sem fluxo;
+  $u_x = 0$ nas laterais e $\mathbf u = \mathbf 0$ na base.
+\end{itemize}
+O estado de deformação é edométrico ($\varepsilon_{xx} = \varepsilon_{zz} = 0$).
+
+O solo é o $f_{50,-5}$ do Rahardjo2007:
+\begin{itemize}
+  \item retenção de Fredlund e Xing com $a = 50$~kPa e $n = m = 1$, ou seja $S_w = 1/\ln(e + s/a)$;
+  \item $k_{rw} = S_e^4$, com $k_s = 10^{-5}$~m/s;
+  \item $k_{ra}$ de Brooks e Corey ($\lambda = 3$, piso $10^{-4}$), com $\mu_w/\mu_a = 55{,}6$;
+  \item $n = 0{,}45$ e $K_w = 2{,}2$~GPa;
+  \item ar ideal isotérmico ($\pabs = p_a + 101{,}325$~kPa);
+  \item $\alpha = 1$ e grãos incompressíveis;
+  \item esqueleto elástico (Mohr--Coulomb com $c'$ enorme).
+\end{itemize}
+
+Em $s_0 = 50$~kPa: $S_w = \Ssat$, $\Gamma = -\mathrm dS_w/\mathrm ds = \Gam\times10^{-3}$~kPa$^{-1}$, $k_{rw} = \krw$ e
+$k_{ra} = \kra$. Os dois casos:
+\begin{itemize}
+  \item \textbf{5b:} os parâmetros do modelo (i) da chuva, com $\chi = 1$ (a Eq.~5 de Rahardjo et al.\ com
+  $\phi^b = \phi'$) e $E = 20$~MPa, $\nu = 0{,}3$.
+  \item \textbf{5c:} $\chi = S_w$ (o padrão do material) e um esqueleto mole ($E = 1$~MPa). A carga vai mais para os
+  fluidos, e o ar entra no equilíbrio pela pressão equivalente $p_B = S_wp_w + S_ap_a$.
+\end{itemize}
+
+\section{A solução exata}
+\subsection{As equações linearizadas}
+Com $\alpha = 1$, $\eta = 0$ e sem peso, o sistema da Seção~8 de \texttt{docs/nao\_saturado/formulacao} é
+\begin{align}
+\nabla\cdot\boldsymbol\sigma &= \mathbf 0, \qquad \boldsymbol\sigma = \boldsymbol\sigma' - p_B\mathbf I,\\
+S_w\dot\varepsilon_v + n\Gamma(\dot p_w - \dot p_a) + \frac{nS_w}{K_w}\dot p_w + \nabla\cdot\mathbf q_w &= 0,\\
+S_a\dot\varepsilon_v - n\Gamma(\dot p_w - \dot p_a) + \frac{nS_a}{\pabs}\dot p_a + \nabla\cdot\mathbf q_a
++ \frac{1}{\pabs}\mathbf q_a\cdot\nabla p_a &= 0,
+\end{align}
+com $\mathbf q_w = -(k_sk_{rw}/\gamma_w)\nabla p_w$ e $\mathbf q_a = -(k_s(\mu_w/\mu_a)k_{ra}/\gamma_w)\nabla p_a$.
+Linearizamos em torno do estado inicial, com $U = (\Delta p_w, \Delta p_a)$:
+\begin{itemize}
+  \item o termo $\mathbf q_a\cdot\nabla p_a$ é de segunda ordem e sai;
+  \item os coeficientes ficam nos valores de $s_0$;
+  \item a carga é constante para $t > 0$, então $\sigma_{yy} = -\Delta\sigma$ e
+  $\varepsilon_{yy} = (\alpha\,\Delta p_B - \Delta\sigma)/M$, com $M = \lambda + 2G$ e
+  $\Delta p_B = \chi_w\Delta p_w + \chi_a\Delta p_a$.
+\end{itemize}
+Os coeficientes de Bishop são $\chi_w = 1$, $\chi_a = 0$ com $\chi = 1$, e $\chi_w = S_w - \Gamma s_0$,
+$\chi_a = S_a + \Gamma s_0$ com $\chi = S_w$. Resulta
+\begin{equation}
+\mathbf A\,\frac{\partial U}{\partial t} = \mathbf D\,\frac{\partial^2U}{\partial y^2},\qquad
+\mathbf A = \begin{bmatrix}
+\dfrac{S_w\chi_w}{M} + n\Gamma + \dfrac{nS_w}{K_w} & \dfrac{S_w\chi_a}{M} - n\Gamma\\[2ex]
+\dfrac{S_a\chi_w}{M} - n\Gamma & \dfrac{S_a\chi_a}{M} + n\Gamma + \dfrac{nS_a}{\pabs}
+\end{bmatrix},\qquad
+\mathbf D = \frac{k_s}{\gamma_w}\begin{bmatrix} k_{rw} & 0\\ 0 & \dfrac{\mu_w}{\mu_a}k_{ra}\end{bmatrix}.
+\end{equation}
+São as duas equações acopladas de Fredlund e Hasan (1979), com os coeficientes do modelo.
+
+\subsection{Resposta não drenada e solução em modos}
+Integrando as equações de massa no instante da carga, sem fluxo, obtemos a resposta não drenada uniforme:
+\begin{equation}
+\mathbf A\,U_0 = \frac{\Delta\sigma}{M}\begin{bmatrix} S_w\\ S_a\end{bmatrix}.
+\end{equation}
+O topo é drenado ($U = 0$ em $y = H$) e a base impermeável ($\partial U/\partial y = 0$ em $y = 0$), as mesmas
+condições para os dois fluidos. Os modos $\cos(l_my)$, com $l_m = (2m - 1)\pi/(2H)$, desacoplam o problema em sistemas
+$2\times2$:
+\begin{equation}
+U(y, t) = \sum_{m\ge1} c_m\cos(l_my)\,\exp\!\left(-l_m^2t\,\mathbf A^{-1}\mathbf D\right)U_0,\qquad
+c_m = \frac{4(-1)^{m+1}}{(2m-1)\pi}.
+\end{equation}
+A exponencial da matriz $\mathbf P = \mathbf A^{-1}\mathbf D$ sai da fórmula de Sylvester com os seus autovalores reais
+$c_1 > c_2$, os dois coeficientes de adensamento. O deslocamento do topo é
+$u(H, t) = \big[\alpha(\chi_w\!\int_0^HU_w\,\mathrm dy + \chi_a\!\int_0^HU_a\,\mathrm dy) - H\Delta\sigma\big]/M$, com
+$\int_0^H\cos(l_my)\,\mathrm dy = (-1)^{m+1}/l_m$. No limite saturado ($S_w = 1$) a linha do ar some, e a série é a de
+Terzaghi; o teste 5a confere isso (diferença de $3\times10^{-16}$).
+
+\begin{table}[H]
+\centering
+\caption{Os coeficientes nos dois casos. A coluna é de 1~m: $H^2/c_1$ é o tempo do modo rápido, dominado pelo ar, e
+$H^2/c_2$ o do modo lento, dominado pela água. Os números saem iguais no C++ e no Python.}\label{tab:par}
+\resizebox{\textwidth}{!}{\input{tab/parametros.tex}}
+\end{table}
+
+No 5b a carga vai quase toda para o esqueleto: $\Delta p_{w0} = \UwB\,\Delta\sigma$ e $\Delta p_{a0} = \UaB\,\Delta\sigma$.
+O ar se dissipa em $\approx\TfEscB$~s e a água em $\approx\TsEscB$~s. No 5c, com o esqueleto 20 vezes mais mole, os
+fluidos levam \UwC{} e \UaC{} da carga.
+
+\section{As malhas e os passos}
+As malhas são uniformes (Fig.~\ref{fig:malhas}): $N$ camadas, cada uma um retângulo dividido em dois triângulos, com $u$
+em P2 e as pressões em P1, com o armazenamento condensado nos vértices. O refinamento é uniforme em $h$: o teste é
+unidimensional e o que se quer é a ordem de convergência, não uma malha adaptada.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figs/malhas.pdf}
+\caption{As malhas do estudo de convergência em $h$ ($N = 5$ a 80). Os testes 5b e 5c usam $N = 80$, e o estudo do passo
+usa $N = 160$.}\label{fig:malhas}
+\end{figure}
+
+Os passos de Euler implícito (Fig.~\ref{fig:passos}) começam em $10^{-4}H^2/c_1$, crescem na razão 1,1 até
+$0{,}01\,H^2/c_2$ e são cortados nos instantes de saída. O nível $k$ divide o primeiro e o maior passo por $2^k$ e usa
+a razão $1{,}1^{1/2^k}$, o que divide todos os passos ao meio. Os testes 5b e 5c usam $\Delta t/4$ (\passosB{} passos
+até $T = 1$).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth]{figs/passos.pdf}
+\caption{O passo de tempo ao longo do transiente, nos quatro níveis do estudo do passo (caso 5b). As linhas verticais
+marcam os instantes de saída $T = t\,c_2/H^2$.}\label{fig:passos}
+\end{figure}
+
+\section{Resultados}
+\subsection{Perfis e recalque}
+A Fig.~\ref{fig:perfis} mostra $\Delta p_w$ e $\Delta p_a$ em quatro instantes. O ar se dissipa primeiro: em
+$T = 0{,}1$, na base, o ar está a 10\,\% do valor inicial no 5b, e a água a 32\,\%. Depois disso o ar fica levemente
+negativo, até $-5\,\%$ de $\Delta p_{a0}$ (em $T = 0{,}2$ no 5b e $T = 0{,}5$ no 5c). A água que ainda drena aumenta
+a sucção, e $S_w$ cai. O volume de ar cresce mais depressa do que o ar entra pelo topo, e a pressão dele cai: é o termo
+$-n\Gamma(\dot p_w - \dot p_a)$ da equação do ar. A solução exata mostra o mesmo, e os pontos do MEF caem sobre as
+curvas. O
+recalque (Fig.~\ref{fig:recalque}) tem os dois estágios: uma parte rápida, do ar, e uma lenta, da água.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figs/perfis.pdf}
+\caption{Perfis de $\Delta p_w$ (azul, círculos: MEF; linha cheia: exata) e $\Delta p_a$ (vermelho, quadrados; linha
+tracejada) divididos pela resposta não drenada, em $T = t\,c_2/H^2 = 0{,}005$, 0,02, 0,1 e 0,5 (do claro ao escuro;
+$N = 80$, $\Delta t/4$, $\Delta\sigma = 0{,}25$~kPa).}\label{fig:perfis}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth]{figs/recalque.pdf}
+\caption{O grau de adensamento: a parcela do recalque do topo desde a resposta não drenada, de 0 a 1.}\label{fig:recalque}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{O erro máximo nos vértices em cada instante, dividido pela resposta não drenada ($N = 80$, $\Delta t/4$). O
+maior fica perto de $T = 0{,}1$, onde o passo já está no seu valor máximo e a pressão ainda muda depressa: é o erro do
+tempo (Seção~\ref{sec:conv}).}\label{tab:erros}
+\resizebox{\textwidth}{!}{\input{tab/erros.tex}}
+\end{table}
+
+\subsection{Convergência}\label{sec:conv}
+O teste 5d (Fig.~\ref{fig:conv} e Tabela~\ref{tab:conv}) separa as três fontes de erro:
+\begin{itemize}
+  \item \textbf{Passo} ($N = 160$): o erro cai pela metade a cada $\Delta t/2$, ordem 1,0 nos dois casos, a do Euler
+  implícito.
+  \item \textbf{Malha} ($\Delta t/32$): ordem 1,7 a 1,9 em $p_w$ no 5b. No 5c fica entre 1,3 e 1,5, porque o erro máximo
+  inclui a camada-limite junto ao topo nos primeiros instantes, que as malhas grossas não resolvem. O recalque converge
+  com ordem perto de 1 pelo mesmo motivo: o máximo é tomado em todos os passos, desde os primeiros.
+  \item \textbf{Amplitude da carga:} no 5b o erro não muda até $\Delta\sigma = 16$~kPa, porque as pressões variam pouco
+  ($\Delta p\approx0{,}05\,\Delta\sigma$). No 5c ele cresce a partir de 4~kPa: é o erro da linearização, com
+  $\Delta p_w\approx9$~kPa sobre a sucção de 50~kPa. Com 0,25~kPa ele fica abaixo do erro da discretização.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figs/convergencia.pdf}
+\caption{Convergência: (a) na malha, com o passo fino; (b) no passo, com a malha fina; (c) a amplitude da carga, que mede
+o erro da linearização (azul: 5b; vermelho: 5c; círculos: $p_w$; quadrados: $p_a$).}\label{fig:conv}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{O estudo de convergência ($\Delta\sigma = 0{,}25$~kPa; instantes até $T = 0{,}5$). Erro: o máximo nos vértices e
+nos instantes, dividido pela resposta não drenada (o do recalque, pela parcela de adensamento). Ordem: $\log_2$ da razão
+entre dois níveis seguidos.}\label{tab:conv}
+\resizebox{\textwidth}{!}{\input{tab/convergencia.tex}}
+\end{table}
+
+\section{Conclusão}
+\begin{itemize}
+  \item O modelo completo com o ar ativo, nas duas escolhas de $\chi$, converge para a solução exata do problema
+  linearizado: 0,2--0,5\,\% da resposta não drenada com $N = 80$ e $\Delta t/4$, ordem 1 no tempo e perto de 2 no
+  espaço.
+  \item Isso verifica juntos o armazenamento (a forma secante de $S_w$ e o termo $nS_a^n\Delta p_a/\pabs$), o acoplamento
+  com o esqueleto ($S_\pi\dot\varepsilon_v$ e $p_B$), as permeabilidades das duas fases e o estado inicial do
+  \texttt{RainTransient}.
+  \item Os testes rápidos (5a a 5c, 1~min~20~s) estão no CTest. O estudo de convergência (5d, uns 17~min) é
+  \texttt{[.lento]}.
+\end{itemize}
+
+\paragraph{Referências.} D.~G.~Fredlund e J.~U.~Hasan (1979), One-dimensional consolidation theory: unsaturated soils,
+Can.\ Geotech.\ J.\ 16:521--531. Z.~Shan, D.~Ling e H.~Ding (2012), Exact solutions for one-dimensional consolidation
+of single-layer unsaturated soil, Int.\ J.\ Numer.\ Anal.\ Meth.\ Geomech.\ 36:708--722.
+\end{document}

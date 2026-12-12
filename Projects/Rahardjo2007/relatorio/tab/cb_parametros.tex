@@ -1,0 +1,17 @@
+\begin{tabular}{p{4.6cm}p{4.8cm}p{5.4cm}}
+\toprule
+lei ou contorno & no CODE\_BRIGHT & de onde vem\\
+\midrule
+Retenção (ICL 6, ITYCL 1: van Genuchten) & $P_0$ = 0{,}0228~MPa & $= 1/\alpha$, $\alpha$ = 0{,}04386~kPa$^{-1}$\\
+ & $\lambda$ = 0{,}2097 & $= 1 - 1/n$, $n$ = 1{,}2653\\
+ & $\sigma_0$ = 0{,}07249~N/m & a tensão superficial a 20~°C: $P = P_0$\\
+ & $S_{rl}$ = 0, $S_{ls}$ = 1 & $S_e = S_w$, como no NeoPZ ($S_{wr} = 0$)\\
+Permeabilidade intrínseca (ICL 7, ITYCL 1) & $k$ = $1{,}019 \times 10^{-12}$~m$^2$ & $= k_s\,\mu/(\rho g)$, $k_s = 10^{-5}$~m/s; $\phi_0 = 0$: constante\\
+Permeabilidade relativa da água (ICL 14, ITYCL 6) & $A$ = 1, $\lambda$ = 4 & $k_r = S_e^4$ (o $k_s \Theta^4$ do artigo)\\
+Densidade da água (ICL 15, ITYCL 1) & $\rho_0$ = 1000~kg/m$^3$, $\beta$ = $4{,}545 \times 10^{-4}$~MPa$^{-1}$ & $\beta = 1/K_w$, $K_w = 2{,}2$~GPa; $\alpha_T \approx 0$\\
+Viscosidade da água (ICL 16, ITYCL 1) & $A$ = $1 \times 10^{-9}$~MPa\,s, $B$ = 0 & $\mu = 10^{-3}$~Pa\,s constante\\
+Superfície (índice 2: por metro de contorno) & $j_l$ = 0{,}01~kg/(m\,s), $P_l$ = 0{,}1~MPa & $j_l = \rho I_r$ até 24~h e 0 depois\\
+ & $\gamma_l$ = $-1 \times 10^{4}$~kg/(m\,s\,MPa) & negativo: só saída (a face de percolação)\\
+Laterais abaixo do nível (índice 1: nodal) & $\gamma_l$ = $1 \times 10^{4}$~kg/(s\,MPa) & um tipo por nó, $P_l = 0{,}1 + \gamma_w(\text{nível} - y)$\\
+\bottomrule
+\end{tabular}

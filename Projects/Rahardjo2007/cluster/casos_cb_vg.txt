@@ -1,0 +1,53 @@
+# casos_cb_vg.txt: a referencia do NeoPZ para a verificacao da Fig. 8 do relatorio com o CODE_BRIGHT (Secao 11): as 21
+# rodadas da Fig. 5 com as hipoteses que o CODE_BRIGHT consegue reproduzir: o van Genuchten equivalente ao
+# Fredlund-Xing de cada solo (relatorio/hidraulica.py) e, no modelo (i), o k_ra de Mualem e o esqueleto rigido
+# (E = 2e7 kPa; o CODE_BRIGHT roda sem a mecanica). FS de hora em hora de 0 a 48 h. O (i) primeiro (o mais demorado).
+# Uso (no fermi): SAIDA=/mnt/data/diogo/rahardjo2007_cb CASOS_ARQ=$PWD/casos_cb_vg.txt ./submeter.sh 4
+# 30/11/2026: no (i), o piso de k_ra passou a 1e-3 (kramin=1e-3). Com 1e-4, 5 das 21 pararam no Newton (f10 a 360 e
+# 900, f50 a 54, 90 e 180 mm/h): o p_a da zona saturada fica preso so pelo piso, e com o passo de tempo pequeno esse modo
+# fica quase singular (o incremento dele, ~1e-3 kPa com o residuo no ruido, nunca passa no criterio). Com 1e-3 elas vao
+# ate 48 h, e no f50 a 36 mm/h o p_w muda no maximo 0,04 kPa e o p_a com ar livre 0,06 kPa. As que terminaram com 1e-4
+# ficam (o _fs.csv das refeitas tem _kra0.001 no nome)
+
+vg_i_f10_I9  solo=f10 I=9 modelo=i retencao=vg avg=0.17225 nvg=1.3246 E=2e7 kra=mualem tempos=1h rotulo=vg kramin=1e-3
+vg_i_f10_I18  solo=f10 I=18 modelo=i retencao=vg avg=0.17225 nvg=1.3246 E=2e7 kra=mualem tempos=1h rotulo=vg kramin=1e-3
+vg_i_f10_I36  solo=f10 I=36 modelo=i retencao=vg avg=0.17225 nvg=1.3246 E=2e7 kra=mualem tempos=1h rotulo=vg kramin=1e-3
+vg_i_f10_I90  solo=f10 I=90 modelo=i retencao=vg avg=0.17225 nvg=1.3246 E=2e7 kra=mualem tempos=1h rotulo=vg kramin=1e-3
+vg_i_f10_I180  solo=f10 I=180 modelo=i retencao=vg avg=0.17225 nvg=1.3246 E=2e7 kra=mualem tempos=1h rotulo=vg kramin=1e-3
+vg_i_f10_I360  solo=f10 I=360 modelo=i retencao=vg avg=0.17225 nvg=1.3246 E=2e7 kra=mualem tempos=1h rotulo=vg kramin=1e-3
+vg_i_f10_I900  solo=f10 I=900 modelo=i retencao=vg avg=0.17225 nvg=1.3246 E=2e7 kra=mualem tempos=1h rotulo=vg kramin=1e-3
+vg_i_f50_I3.6  solo=f50 I=3.6 modelo=i retencao=vg avg=0.04386 nvg=1.2653 E=2e7 kra=mualem tempos=1h rotulo=vg kramin=1e-3
+vg_i_f50_I9  solo=f50 I=9 modelo=i retencao=vg avg=0.04386 nvg=1.2653 E=2e7 kra=mualem tempos=1h rotulo=vg kramin=1e-3
+vg_i_f50_I18  solo=f50 I=18 modelo=i retencao=vg avg=0.04386 nvg=1.2653 E=2e7 kra=mualem tempos=1h rotulo=vg kramin=1e-3
+vg_i_f50_I36  solo=f50 I=36 modelo=i retencao=vg avg=0.04386 nvg=1.2653 E=2e7 kra=mualem tempos=1h rotulo=vg kramin=1e-3
+vg_i_f50_I54  solo=f50 I=54 modelo=i retencao=vg avg=0.04386 nvg=1.2653 E=2e7 kra=mualem tempos=1h rotulo=vg kramin=1e-3
+vg_i_f50_I90  solo=f50 I=90 modelo=i retencao=vg avg=0.04386 nvg=1.2653 E=2e7 kra=mualem tempos=1h rotulo=vg kramin=1e-3
+vg_i_f50_I180  solo=f50 I=180 modelo=i retencao=vg avg=0.04386 nvg=1.2653 E=2e7 kra=mualem tempos=1h rotulo=vg kramin=1e-3
+vg_i_f100_I0.9  solo=f100 I=0.9 modelo=i retencao=vg avg=0.02639 nvg=1.219 E=2e7 kra=mualem tempos=1h rotulo=vg kramin=1e-3
+vg_i_f100_I1.8  solo=f100 I=1.8 modelo=i retencao=vg avg=0.02639 nvg=1.219 E=2e7 kra=mualem tempos=1h rotulo=vg kramin=1e-3
+vg_i_f100_I3.6  solo=f100 I=3.6 modelo=i retencao=vg avg=0.02639 nvg=1.219 E=2e7 kra=mualem tempos=1h rotulo=vg kramin=1e-3
+vg_i_f100_I5.4  solo=f100 I=5.4 modelo=i retencao=vg avg=0.02639 nvg=1.219 E=2e7 kra=mualem tempos=1h rotulo=vg kramin=1e-3
+vg_i_f100_I9  solo=f100 I=9 modelo=i retencao=vg avg=0.02639 nvg=1.219 E=2e7 kra=mualem tempos=1h rotulo=vg kramin=1e-3
+vg_i_f100_I18  solo=f100 I=18 modelo=i retencao=vg avg=0.02639 nvg=1.219 E=2e7 kra=mualem tempos=1h rotulo=vg kramin=1e-3
+vg_i_f100_I36  solo=f100 I=36 modelo=i retencao=vg avg=0.02639 nvg=1.219 E=2e7 kra=mualem tempos=1h rotulo=vg kramin=1e-3
+vg_iii_f10_I9  solo=f10 I=9 modelo=iii retencao=vg avg=0.17225 nvg=1.3246 tempos=1h rotulo=vg
+vg_iii_f10_I18  solo=f10 I=18 modelo=iii retencao=vg avg=0.17225 nvg=1.3246 tempos=1h rotulo=vg
+vg_iii_f10_I36  solo=f10 I=36 modelo=iii retencao=vg avg=0.17225 nvg=1.3246 tempos=1h rotulo=vg
+vg_iii_f10_I90  solo=f10 I=90 modelo=iii retencao=vg avg=0.17225 nvg=1.3246 tempos=1h rotulo=vg
+vg_iii_f10_I180  solo=f10 I=180 modelo=iii retencao=vg avg=0.17225 nvg=1.3246 tempos=1h rotulo=vg
+vg_iii_f10_I360  solo=f10 I=360 modelo=iii retencao=vg avg=0.17225 nvg=1.3246 tempos=1h rotulo=vg
+vg_iii_f10_I900  solo=f10 I=900 modelo=iii retencao=vg avg=0.17225 nvg=1.3246 tempos=1h rotulo=vg
+vg_iii_f50_I3.6  solo=f50 I=3.6 modelo=iii retencao=vg avg=0.04386 nvg=1.2653 tempos=1h rotulo=vg
+vg_iii_f50_I9  solo=f50 I=9 modelo=iii retencao=vg avg=0.04386 nvg=1.2653 tempos=1h rotulo=vg
+vg_iii_f50_I18  solo=f50 I=18 modelo=iii retencao=vg avg=0.04386 nvg=1.2653 tempos=1h rotulo=vg
+vg_iii_f50_I36  solo=f50 I=36 modelo=iii retencao=vg avg=0.04386 nvg=1.2653 tempos=1h rotulo=vg
+vg_iii_f50_I54  solo=f50 I=54 modelo=iii retencao=vg avg=0.04386 nvg=1.2653 tempos=1h rotulo=vg
+vg_iii_f50_I90  solo=f50 I=90 modelo=iii retencao=vg avg=0.04386 nvg=1.2653 tempos=1h rotulo=vg
+vg_iii_f50_I180  solo=f50 I=180 modelo=iii retencao=vg avg=0.04386 nvg=1.2653 tempos=1h rotulo=vg
+vg_iii_f100_I0.9  solo=f100 I=0.9 modelo=iii retencao=vg avg=0.02639 nvg=1.219 tempos=1h rotulo=vg
+vg_iii_f100_I1.8  solo=f100 I=1.8 modelo=iii retencao=vg avg=0.02639 nvg=1.219 tempos=1h rotulo=vg
+vg_iii_f100_I3.6  solo=f100 I=3.6 modelo=iii retencao=vg avg=0.02639 nvg=1.219 tempos=1h rotulo=vg
+vg_iii_f100_I5.4  solo=f100 I=5.4 modelo=iii retencao=vg avg=0.02639 nvg=1.219 tempos=1h rotulo=vg
+vg_iii_f100_I9  solo=f100 I=9 modelo=iii retencao=vg avg=0.02639 nvg=1.219 tempos=1h rotulo=vg
+vg_iii_f100_I18  solo=f100 I=18 modelo=iii retencao=vg avg=0.02639 nvg=1.219 tempos=1h rotulo=vg
+vg_iii_f100_I36  solo=f100 I=36 modelo=iii retencao=vg avg=0.02639 nvg=1.219 tempos=1h rotulo=vg

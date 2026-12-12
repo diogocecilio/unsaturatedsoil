@@ -1,0 +1,26 @@
+# Campanha V (runs/rahardjo2007/pc_fsmet_v): complemento da familia C da campanha A (casos_fsmet.txt), com a segunda
+# tabela de variantes do SRM convencional (compara=3), so no ultimo nivel: a lista com incrementos de 0,1, 0,05 e 0,02 sem
+# a nova tentativa; com incrementos de 0,1 e 0,05 e as regras de desistencia do arco, com e sem a nova tentativa; e a
+# base e o arco com patamar 1e-4 e 1e-5 de novo (custo e referencia da mesma rodada). Os mesmos 73 problemas e os mesmos
+# campos (pc_fsmet_v/campos aponta para pc_fsmet/campos). Binario proprio em pc_fsmet_v/bin (main.cpp com compara=3).
+# Rodar no PC: SAIDA=~/projects/runs/rahardjo2007/pc_fsmet_v EXE=$SAIDA/bin/Rahardjo2007 CASOS_ARQ=$PWD/casos_fsmet_v.txt
+#   PARALELO=2 THREADS=2 ./rah.sbatch
+V_0h solo=f50 I=36 modelo=iii tempos=0 compara=3 caminho=1 externo=../campos/iii_f50_I36/campo rotulo=v
+V_iii_f50_I36 solo=f50 I=36 modelo=iii tempos=6,12,24,48 compara=3 caminho=1 externo=../campos/iii_f50_I36/campo rotulo=v
+V_ii_f50_I36 solo=f50 I=36 modelo=ii tempos=6,12,24,48 compara=3 caminho=1 externo=../campos/ii_f50_I36/campo rotulo=v
+V_i_f50_I36 solo=f50 I=36 modelo=i tempos=6,12,24,48 compara=3 caminho=1 externo=../campos/i_f50_I36/campo rotulo=v
+V_iii_f50_I180 solo=f50 I=180 modelo=iii tempos=6,12,24,48 compara=3 caminho=1 externo=../campos/iii_f50_I180/campo rotulo=v
+V_ii_f50_I180 solo=f50 I=180 modelo=ii tempos=6,12,24,48 compara=3 caminho=1 externo=../campos/ii_f50_I180/campo rotulo=v
+V_i_f50_I180 solo=f50 I=180 modelo=i tempos=6,12,24,48 compara=3 caminho=1 externo=../campos/i_f50_I180/campo rotulo=v
+V_iii_f10_I90 solo=f10 I=90 modelo=iii tempos=6,12,24,48 compara=3 caminho=1 externo=../campos/iii_f10_I90/campo rotulo=v
+V_ii_f10_I90 solo=f10 I=90 modelo=ii tempos=6,12,24,48 compara=3 caminho=1 externo=../campos/ii_f10_I90/campo rotulo=v
+V_i_f10_I90 solo=f10 I=90 modelo=i tempos=6,12,24,48 compara=3 caminho=1 externo=../campos/i_f10_I90/campo rotulo=v
+V_iii_f10_I900 solo=f10 I=900 modelo=iii tempos=6,12,24,48 compara=3 caminho=1 externo=../campos/iii_f10_I900/campo rotulo=v
+V_ii_f10_I900 solo=f10 I=900 modelo=ii tempos=6,12,24,48 compara=3 caminho=1 externo=../campos/ii_f10_I900/campo rotulo=v
+V_i_f10_I900 solo=f10 I=900 modelo=i tempos=6,12,24,48 compara=3 caminho=1 externo=../campos/i_f10_I900/campo rotulo=v
+V_iii_f100_I9 solo=f100 I=9 modelo=iii tempos=6,12,24,48 compara=3 caminho=1 externo=../campos/iii_f100_I9/campo rotulo=v
+V_ii_f100_I9 solo=f100 I=9 modelo=ii tempos=6,12,24,48 compara=3 caminho=1 externo=../campos/ii_f100_I9/campo rotulo=v
+V_i_f100_I9 solo=f100 I=9 modelo=i tempos=6,12,24,48 compara=3 caminho=1 externo=../campos/i_f100_I9/campo rotulo=v
+V_iii_f100_I36 solo=f100 I=36 modelo=iii tempos=6,12,24,48 compara=3 caminho=1 externo=../campos/iii_f100_I36/campo rotulo=v
+V_ii_f100_I36 solo=f100 I=36 modelo=ii tempos=6,12,24,48 compara=3 caminho=1 externo=../campos/ii_f100_I36/campo rotulo=v
+V_i_f100_I36 solo=f100 I=36 modelo=i tempos=6,12,24,48 compara=3 caminho=1 externo=../campos/i_f100_I36/campo rotulo=v
